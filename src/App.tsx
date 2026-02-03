@@ -12,6 +12,8 @@ import QuizCreate from "./pages/QuizCreate";
 import QuizEdit from "./pages/QuizEdit";
 import Messages from "./pages/Messages";
 import Conversation from "./pages/Conversation";
+import Forums from "./pages/Forums";
+import ForumThread from "./pages/ForumThread";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -32,6 +34,8 @@ const App = () => (
             <Route path="/quizzes/:id/edit" element={<QuizEdit />} />
             <Route path="/messages" element={<Messages />} />
             <Route path="/messages/:userId" element={<Conversation />} />
+            <Route path="/forums" element={<Forums />} />
+            <Route path="/forums/:threadId" element={<ForumThread />} />
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
           </Routes>

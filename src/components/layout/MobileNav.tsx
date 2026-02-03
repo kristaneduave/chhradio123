@@ -1,5 +1,5 @@
 import { Link, useLocation } from "react-router-dom";
-import { Home, FileQuestion, FolderOpen, MessageSquare, User } from "lucide-react";
+import { Home, FileQuestion, FolderOpen, MessageSquare, MessagesSquare } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useUnreadCount } from "@/hooks/useMessages";
 
@@ -21,14 +21,14 @@ const navItems = [
     showBadge: true,
   },
   {
+    label: "Forums",
+    href: "/forums",
+    icon: MessagesSquare,
+  },
+  {
     label: "Cases",
     href: "/cases",
     icon: FolderOpen,
-  },
-  {
-    label: "Profile",
-    href: "/profile",
-    icon: User,
   },
 ];
 
