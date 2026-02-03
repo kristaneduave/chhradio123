@@ -107,7 +107,7 @@ export default function Dashboard() {
           {
             title: "Create Quiz",
             description: "Create a new assessment",
-            href: "/quizzes/new",
+            href: "/quizzes/create",
             icon: Plus,
             roles: ["faculty", "training_officer"],
           },
