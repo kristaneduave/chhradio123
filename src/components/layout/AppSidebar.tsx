@@ -1,5 +1,6 @@
 import { Link, useLocation } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
+import { useUnreadCount } from "@/hooks/useMessages";
 import {
   Sidebar,
   SidebarContent,
@@ -11,6 +12,7 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
+  SidebarMenuBadge,
 } from "@/components/ui/sidebar";
 import {
   DropdownMenu,
@@ -118,6 +120,7 @@ const adminNavItems = [
 export function AppSidebar() {
   const { user, profile, role, signOut, isFaculty, canModerate } = useAuth();
   const location = useLocation();
+  const { data: unreadCount } = useUnreadCount();
 
   const getInitials = (name: string | null | undefined) => {
     if (!name) return "U";
@@ -191,13 +194,18 @@ export function AppSidebar() {
                 <SidebarMenuItem key={item.href}>
                   <SidebarMenuButton
                     asChild
-                    isActive={location.pathname === item.href}
+                    isActive={location.pathname === item.href || location.pathname.startsWith(item.href + "/")}
                   >
                     <Link to={item.href}>
                       <item.icon className="size-4" />
                       <span>{item.title}</span>
                     </Link>
                   </SidebarMenuButton>
+                  {item.href === "/messages" && unreadCount && unreadCount > 0 && (
+                    <SidebarMenuBadge className="bg-destructive text-destructive-foreground">
+                      {unreadCount > 99 ? "99+" : unreadCount}
+                    </SidebarMenuBadge>
+                  )}
                 </SidebarMenuItem>
               ))}
             </SidebarMenu>

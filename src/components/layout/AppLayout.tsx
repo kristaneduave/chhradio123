@@ -12,9 +12,19 @@ interface AppLayoutProps {
   children: ReactNode;
   title?: string;
   description?: string;
+  headerActions?: ReactNode;
+  customHeader?: ReactNode;
+  noPadding?: boolean;
 }
 
-export function AppLayout({ children, title, description }: AppLayoutProps) {
+export function AppLayout({ 
+  children, 
+  title, 
+  description, 
+  headerActions,
+  customHeader,
+  noPadding = false 
+}: AppLayoutProps) {
   const { user, isLoading } = useAuth();
   const isMobile = useIsMobile();
 
@@ -40,7 +50,11 @@ export function AppLayout({ children, title, description }: AppLayoutProps) {
         <header className="flex h-14 sm:h-16 shrink-0 items-center gap-2 border-b px-3 sm:px-4">
           {/* Only show sidebar trigger on desktop */}
           <SidebarTrigger className="-ml-1 hidden sm:flex" />
-          {(title || description) && (
+          {customHeader ? (
+            <div className="flex-1 min-w-0">
+              {customHeader}
+            </div>
+          ) : (title || description) ? (
             <>
               <Separator orientation="vertical" className="mr-2 h-4 hidden sm:block" />
               <div className="flex flex-col min-w-0 flex-1">
@@ -55,10 +69,15 @@ export function AppLayout({ children, title, description }: AppLayoutProps) {
                   </p>
                 )}
               </div>
+              {headerActions && (
+                <div className="shrink-0">
+                  {headerActions}
+                </div>
+              )}
             </>
-          )}
+          ) : null}
         </header>
-        <main className={`flex-1 overflow-auto p-3 sm:p-4 md:p-6 ${isMobile ? 'pb-mobile-nav' : ''}`}>
+        <main className={`flex-1 overflow-auto ${noPadding ? '' : 'p-3 sm:p-4 md:p-6'} ${isMobile ? 'pb-mobile-nav' : ''}`}>
           {children}
         </main>
       </SidebarInset>

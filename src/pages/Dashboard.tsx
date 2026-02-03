@@ -1,4 +1,5 @@
 import { useAuth } from "@/hooks/useAuth";
+import { useUnreadCount } from "@/hooks/useMessages";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -19,6 +20,7 @@ import {
 
 export default function Dashboard() {
   const { profile, role, isFaculty, canModerate } = useAuth();
+  const { data: unreadMessageCount } = useUnreadCount();
 
   const getGreeting = () => {
     const hour = new Date().getHours();
@@ -60,11 +62,12 @@ export default function Dashboard() {
     },
     {
       title: "Unread Messages",
-      value: "3",
-      change: "2 new today",
+      value: unreadMessageCount?.toString() || "0",
+      change: unreadMessageCount && unreadMessageCount > 0 ? `${unreadMessageCount} new` : "All caught up",
       icon: MessageSquare,
       color: "text-purple-600",
       bgColor: "bg-purple-100 dark:bg-purple-900/30",
+      href: "/messages",
     },
     {
       title: "Notifications",
@@ -142,25 +145,35 @@ export default function Dashboard() {
       <div className="space-y-4 sm:space-y-6">
         {/* Stats Grid */}
         <div className="grid gap-3 sm:gap-4 grid-cols-2 lg:grid-cols-4">
-          {stats.map((stat) => (
-            <Card key={stat.title}>
-              <CardHeader className="flex flex-row items-center justify-between pb-2 p-3 sm:p-6 sm:pb-2">
-                <CardTitle className="text-xs sm:text-sm font-medium text-muted-foreground">
-                  {stat.title}
-                </CardTitle>
-                <div className={`p-1.5 sm:p-2 rounded-lg ${stat.bgColor}`}>
-                  <stat.icon className={`h-3 w-3 sm:h-4 sm:w-4 ${stat.color}`} />
-                </div>
-              </CardHeader>
-              <CardContent className="p-3 pt-0 sm:p-6 sm:pt-0">
-                <div className="text-xl sm:text-2xl font-bold">{stat.value}</div>
-                <p className="text-xs text-muted-foreground flex items-center mt-1">
-                  <TrendingUp className="h-3 w-3 mr-1 text-emerald-500" />
-                  <span className="truncate">{stat.change}</span>
-                </p>
-              </CardContent>
-            </Card>
-          ))}
+          {stats.map((stat) => {
+            const cardContent = (
+              <Card className={stat.href ? "hover:bg-accent/50 transition-colors cursor-pointer h-full" : "h-full"}>
+                <CardHeader className="flex flex-row items-center justify-between pb-2 p-3 sm:p-6 sm:pb-2">
+                  <CardTitle className="text-xs sm:text-sm font-medium text-muted-foreground">
+                    {stat.title}
+                  </CardTitle>
+                  <div className={`p-1.5 sm:p-2 rounded-lg ${stat.bgColor}`}>
+                    <stat.icon className={`h-3 w-3 sm:h-4 sm:w-4 ${stat.color}`} />
+                  </div>
+                </CardHeader>
+                <CardContent className="p-3 pt-0 sm:p-6 sm:pt-0">
+                  <div className="text-xl sm:text-2xl font-bold">{stat.value}</div>
+                  <p className="text-xs text-muted-foreground flex items-center mt-1">
+                    <TrendingUp className="h-3 w-3 mr-1 text-emerald-500" />
+                    <span className="truncate">{stat.change}</span>
+                  </p>
+                </CardContent>
+              </Card>
+            );
+            
+            return stat.href ? (
+              <Link key={stat.title} to={stat.href} className="block">
+                {cardContent}
+              </Link>
+            ) : (
+              <div key={stat.title}>{cardContent}</div>
+            );
+          })}
         </div>
 
         <div className="grid gap-4 sm:gap-6 grid-cols-1 md:grid-cols-2">
