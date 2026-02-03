@@ -17,7 +17,7 @@ export interface QuizQuestion {
   id: string;
   quiz_id: string;
   question_text: string;
-  question_type: "mcq" | "image_diagnosis";
+  question_type: "mcq" | "image_diagnosis" | "free_text";
   options: string[];
   correct_answer: string;
   explanation: string | null;
@@ -244,7 +244,7 @@ export function useAddQuizQuestion() {
     mutationFn: async (data: {
       quiz_id: string;
       question_text: string;
-      question_type: "mcq" | "image_diagnosis";
+      question_type: "mcq" | "image_diagnosis" | "free_text";
       options: string[];
       correct_answer: string;
       explanation?: string;
@@ -336,10 +336,12 @@ export function useSubmitQuizAttempt() {
       answers: Record<string, string>;
       questions: QuizQuestion[];
     }) => {
-      // Calculate score
+      // Calculate score with case-insensitive comparison for free_text
       let correctCount = 0;
       questions.forEach((q) => {
-        if (answers[q.id] === q.correct_answer) {
+        const userAnswer = answers[q.id]?.trim().toLowerCase() || "";
+        const correctAnswer = q.correct_answer.trim().toLowerCase();
+        if (userAnswer === correctAnswer) {
           correctCount++;
         }
       });

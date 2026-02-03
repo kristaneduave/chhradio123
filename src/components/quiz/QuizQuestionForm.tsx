@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -12,12 +12,14 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Plus, Trash2, Image as ImageIcon } from "lucide-react";
+import { Plus, Trash2, Upload, Loader2 } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
+import { useToast } from "@/hooks/use-toast";
 
 interface QuizQuestionFormProps {
   onSubmit: (data: {
     question_text: string;
-    question_type: "mcq" | "image_diagnosis";
+    question_type: "mcq" | "image_diagnosis" | "free_text";
     options: string[];
     correct_answer: string;
     explanation?: string;
@@ -32,12 +34,16 @@ export function QuizQuestionForm({
   isSubmitting,
   onCancel,
 }: QuizQuestionFormProps) {
+  const { toast } = useToast();
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  
   const [questionText, setQuestionText] = useState("");
-  const [questionType, setQuestionType] = useState<"mcq" | "image_diagnosis">("mcq");
+  const [questionType, setQuestionType] = useState<"mcq" | "image_diagnosis" | "free_text">("mcq");
   const [options, setOptions] = useState(["", "", "", ""]);
   const [correctAnswer, setCorrectAnswer] = useState("");
   const [explanation, setExplanation] = useState("");
   const [imageUrl, setImageUrl] = useState("");
+  const [isUploading, setIsUploading] = useState(false);
 
   const handleAddOption = () => {
     if (options.length < 6) {
@@ -65,22 +71,110 @@ export function QuizQuestionForm({
     setOptions(newOptions);
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
 
-    const validOptions = options.filter((o) => o.trim() !== "");
-    if (validOptions.length < 2) {
+    // Validate file type
+    if (!file.type.startsWith("image/")) {
+      toast({
+        title: "Invalid file type",
+        description: "Please select an image file.",
+        variant: "destructive",
+      });
       return;
     }
 
-    onSubmit({
-      question_text: questionText,
-      question_type: questionType,
-      options: validOptions,
-      correct_answer: correctAnswer,
-      explanation: explanation || undefined,
-      image_url: imageUrl || undefined,
-    });
+    // Validate file size (max 5MB)
+    if (file.size > 5 * 1024 * 1024) {
+      toast({
+        title: "File too large",
+        description: "Please select an image smaller than 5MB.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    setIsUploading(true);
+    try {
+      const fileExt = file.name.split(".").pop();
+      const fileName = `${crypto.randomUUID()}.${fileExt}`;
+      const filePath = `questions/${fileName}`;
+
+      const { error: uploadError } = await supabase.storage
+        .from("quiz-images")
+        .upload(filePath, file);
+
+      if (uploadError) throw uploadError;
+
+      const { data: publicUrl } = supabase.storage
+        .from("quiz-images")
+        .getPublicUrl(filePath);
+
+      setImageUrl(publicUrl.publicUrl);
+      toast({
+        title: "Image uploaded",
+        description: "Your image has been uploaded successfully.",
+      });
+    } catch (error) {
+      console.error("Upload error:", error);
+      toast({
+        title: "Upload failed",
+        description: "Failed to upload image. Please try again.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsUploading(false);
+      // Reset file input
+      if (fileInputRef.current) {
+        fileInputRef.current.value = "";
+      }
+    }
+  };
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+
+    // For free_text, we need correct answer but no options
+    if (questionType === "free_text") {
+      if (!correctAnswer.trim()) {
+        toast({
+          title: "Missing correct answer",
+          description: "Please enter the correct answer for this question.",
+          variant: "destructive",
+        });
+        return;
+      }
+
+      onSubmit({
+        question_text: questionText,
+        question_type: questionType,
+        options: [], // No options for free text
+        correct_answer: correctAnswer,
+        explanation: explanation || undefined,
+        image_url: imageUrl || undefined,
+      });
+    } else {
+      // MCQ or image_diagnosis - validate options
+      const validOptions = options.filter((o) => o.trim() !== "");
+      if (validOptions.length < 2) {
+        toast({
+          title: "Not enough options",
+          description: "Please add at least 2 answer options.",
+          variant: "destructive",
+        });
+        return;
+      }
+
+      onSubmit({
+        question_text: questionText,
+        question_type: questionType,
+        options: validOptions,
+        correct_answer: correctAnswer,
+        explanation: explanation || undefined,
+        image_url: imageUrl || undefined,
+      });
+    }
 
     // Reset form
     setQuestionText("");
@@ -91,10 +185,20 @@ export function QuizQuestionForm({
     setImageUrl("");
   };
 
-  const isValid =
-    questionText.trim() !== "" &&
-    options.filter((o) => o.trim() !== "").length >= 2 &&
-    correctAnswer !== "";
+  // Validation logic
+  const isValid = (() => {
+    if (!questionText.trim()) return false;
+    if (!correctAnswer.trim()) return false;
+    
+    if (questionType === "free_text") {
+      return true; // No options needed
+    } else {
+      return options.filter((o) => o.trim() !== "").length >= 2;
+    }
+  })();
+
+  const showOptionsSection = questionType !== "free_text";
+  const showImageSection = questionType === "image_diagnosis" || questionType === "free_text";
 
   return (
     <Card>
@@ -108,7 +212,13 @@ export function QuizQuestionForm({
             <Label>Question Type</Label>
             <Select
               value={questionType}
-              onValueChange={(v) => setQuestionType(v as "mcq" | "image_diagnosis")}
+              onValueChange={(v) => {
+                setQuestionType(v as "mcq" | "image_diagnosis" | "free_text");
+                // Reset correct answer when switching types
+                if (v === "free_text") {
+                  setCorrectAnswer("");
+                }
+              }}
             >
               <SelectTrigger>
                 <SelectValue />
@@ -116,8 +226,14 @@ export function QuizQuestionForm({
               <SelectContent>
                 <SelectItem value="mcq">Multiple Choice</SelectItem>
                 <SelectItem value="image_diagnosis">Image Diagnosis</SelectItem>
+                <SelectItem value="free_text">Free Text Answer</SelectItem>
               </SelectContent>
             </Select>
+            {questionType === "free_text" && (
+              <p className="text-xs text-muted-foreground">
+                Users will type their answer in a text field. Answers are compared case-insensitively.
+              </p>
+            )}
           </div>
 
           {/* Question Text */}
@@ -131,80 +247,124 @@ export function QuizQuestionForm({
             />
           </div>
 
-          {/* Image URL (for image diagnosis) */}
-          {questionType === "image_diagnosis" && (
+          {/* Image Upload (for image_diagnosis and free_text) */}
+          {showImageSection && (
             <div className="space-y-2">
-              <Label>Image URL</Label>
+              <Label>Image {questionType === "free_text" ? "(Optional)" : ""}</Label>
               <div className="flex gap-2">
-                <Input
-                  value={imageUrl}
-                  onChange={(e) => setImageUrl(e.target.value)}
-                  placeholder="https://example.com/image.jpg"
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept="image/*"
+                  onChange={handleImageUpload}
+                  className="hidden"
                 />
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => fileInputRef.current?.click()}
+                  disabled={isUploading}
+                  className="flex-1"
+                >
+                  {isUploading ? (
+                    <>
+                      <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                      Uploading...
+                    </>
+                  ) : (
+                    <>
+                      <Upload className="h-4 w-4 mr-2" />
+                      Upload Image
+                    </>
+                  )}
+                </Button>
               </div>
               {imageUrl && (
-                <div className="mt-2 rounded-lg overflow-hidden border max-w-xs">
+                <div className="mt-2 rounded-lg overflow-hidden border max-w-xs relative">
                   <img
                     src={imageUrl}
                     alt="Preview"
                     className="w-full h-40 object-contain bg-muted"
-                    onError={(e) => {
-                      (e.target as HTMLImageElement).style.display = "none";
-                    }}
                   />
+                  <Button
+                    type="button"
+                    variant="destructive"
+                    size="sm"
+                    className="absolute top-2 right-2"
+                    onClick={() => setImageUrl("")}
+                  >
+                    <Trash2 className="h-3 w-3" />
+                  </Button>
                 </div>
               )}
             </div>
           )}
 
-          {/* Answer Options */}
-          <div className="space-y-3">
-            <div className="flex items-center justify-between">
-              <Label>Answer Options</Label>
-              {options.length < 6 && (
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={handleAddOption}
-                >
-                  <Plus className="h-4 w-4 mr-1" />
-                  Add Option
-                </Button>
-              )}
-            </div>
+          {/* Answer Options (for MCQ and image_diagnosis) */}
+          {showOptionsSection && (
+            <div className="space-y-3">
+              <div className="flex items-center justify-between">
+                <Label>Answer Options</Label>
+                {options.length < 6 && (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={handleAddOption}
+                  >
+                    <Plus className="h-4 w-4 mr-1" />
+                    Add Option
+                  </Button>
+                )}
+              </div>
 
-            <RadioGroup value={correctAnswer} onValueChange={setCorrectAnswer}>
-              {options.map((option, index) => (
-                <div key={index} className="flex items-center gap-3">
-                  <RadioGroupItem
-                    value={option}
-                    id={`option-${index}`}
-                    disabled={option.trim() === ""}
-                  />
-                  <Input
-                    value={option}
-                    onChange={(e) => handleOptionChange(index, e.target.value)}
-                    placeholder={`Option ${String.fromCharCode(65 + index)}`}
-                    className="flex-1"
-                  />
-                  {options.length > 2 && (
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="icon"
-                      onClick={() => handleRemoveOption(index)}
-                    >
-                      <Trash2 className="h-4 w-4 text-muted-foreground" />
-                    </Button>
-                  )}
-                </div>
-              ))}
-            </RadioGroup>
-            <p className="text-xs text-muted-foreground">
-              Select the radio button next to the correct answer
-            </p>
-          </div>
+              <RadioGroup value={correctAnswer} onValueChange={setCorrectAnswer}>
+                {options.map((option, index) => (
+                  <div key={index} className="flex items-center gap-3">
+                    <RadioGroupItem
+                      value={option}
+                      id={`option-${index}`}
+                      disabled={option.trim() === ""}
+                    />
+                    <Input
+                      value={option}
+                      onChange={(e) => handleOptionChange(index, e.target.value)}
+                      placeholder={`Option ${String.fromCharCode(65 + index)}`}
+                      className="flex-1"
+                    />
+                    {options.length > 2 && (
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        onClick={() => handleRemoveOption(index)}
+                      >
+                        <Trash2 className="h-4 w-4 text-muted-foreground" />
+                      </Button>
+                    )}
+                  </div>
+                ))}
+              </RadioGroup>
+              <p className="text-xs text-muted-foreground">
+                Select the radio button next to the correct answer
+              </p>
+            </div>
+          )}
+
+          {/* Correct Answer (for free_text only) */}
+          {questionType === "free_text" && (
+            <div className="space-y-2">
+              <Label>Correct Answer</Label>
+              <Input
+                value={correctAnswer}
+                onChange={(e) => setCorrectAnswer(e.target.value)}
+                placeholder="Enter the correct answer..."
+              />
+              <p className="text-xs text-muted-foreground">
+                Answers will be compared case-insensitively (e.g., "Pneumonia" matches "pneumonia")
+              </p>
+            </div>
+          )}
 
           {/* Explanation */}
           <div className="space-y-2">
@@ -224,7 +384,7 @@ export function QuizQuestionForm({
                 Cancel
               </Button>
             )}
-            <Button type="submit" disabled={!isValid || isSubmitting}>
+            <Button type="submit" disabled={!isValid || isSubmitting || isUploading}>
               {isSubmitting ? "Adding..." : "Add Question"}
             </Button>
           </div>
