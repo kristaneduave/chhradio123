@@ -31,6 +31,7 @@ import {
   MessageSquare,
   MessagesSquare,
   Bell,
+  Activity,
   FileText,
   BarChart3,
   Settings,
@@ -59,6 +60,12 @@ const mainNavItems = [
     title: "Quizzes",
     href: "/quizzes",
     icon: FileQuestion,
+    roles: ["faculty", "training_officer", "resident"],
+  },
+  {
+    title: "Activity",
+    href: "/activity",
+    icon: Activity,
     roles: ["faculty", "training_officer", "resident"],
   },
   {
