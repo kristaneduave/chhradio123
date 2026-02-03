@@ -6,6 +6,10 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { AuthProvider } from "@/hooks/useAuth";
 import Dashboard from "./pages/Dashboard";
 import Auth from "./pages/Auth";
+import Quizzes from "./pages/Quizzes";
+import QuizTake from "./pages/QuizTake";
+import QuizCreate from "./pages/QuizCreate";
+import QuizEdit from "./pages/QuizEdit";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -20,6 +24,10 @@ const App = () => (
           <Routes>
             <Route path="/" element={<Dashboard />} />
             <Route path="/auth" element={<Auth />} />
+            <Route path="/quizzes" element={<Quizzes />} />
+            <Route path="/quizzes/create" element={<QuizCreate />} />
+            <Route path="/quizzes/:id" element={<QuizTake />} />
+            <Route path="/quizzes/:id/edit" element={<QuizEdit />} />
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
           </Routes>
