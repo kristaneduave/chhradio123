@@ -1,5 +1,5 @@
 import { useAuth } from "@/hooks/useAuth";
-import { useUnreadCount } from "@/hooks/useMessages";
+import { useDashboardStats, useRecentActivity } from "@/hooks/useDashboardStats";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -19,8 +19,9 @@ import {
 } from "lucide-react";
 
 export default function Dashboard() {
-  const { profile, role, isFaculty, canModerate } = useAuth();
-  const { data: unreadMessageCount } = useUnreadCount();
+  const { profile, role, canModerate } = useAuth();
+  const { data: statsData } = useDashboardStats();
+  const { data: recentActivity = [] } = useRecentActivity();
 
   const getGreeting = () => {
     const hour = new Date().getHours();
@@ -42,28 +43,28 @@ export default function Dashboard() {
     }
   };
 
-  // Quick stats (placeholder data - will be connected to real data)
+  // Quick stats
   const stats = [
     {
       title: "Cases Submitted",
-      value: "12",
-      change: "+3 this week",
+      value: statsData?.casesSubmitted?.toString() || "0",
+      change: "Total submitted",
       icon: FolderOpen,
       color: "text-blue-600",
       bgColor: "bg-blue-100 dark:bg-blue-900/30",
     },
     {
       title: "Quizzes Completed",
-      value: "8",
-      change: "85% avg score",
+      value: statsData?.quizzesCompleted?.toString() || "0",
+      change: "Completed attempts",
       icon: FileQuestion,
       color: "text-emerald-600",
       bgColor: "bg-emerald-100 dark:bg-emerald-900/30",
     },
     {
       title: "Unread Messages",
-      value: unreadMessageCount?.toString() || "0",
-      change: unreadMessageCount && unreadMessageCount > 0 ? `${unreadMessageCount} new` : "All caught up",
+      value: statsData?.unreadMessages?.toString() || "0",
+      change: statsData?.unreadMessages ? `${statsData.unreadMessages} new` : "All caught up",
       icon: MessageSquare,
       color: "text-purple-600",
       bgColor: "bg-purple-100 dark:bg-purple-900/30",
@@ -71,8 +72,8 @@ export default function Dashboard() {
     },
     {
       title: "Notifications",
-      value: "5",
-      change: "1 urgent",
+      value: "0",
+      change: "No new alerts",
       icon: Bell,
       color: "text-amber-600",
       bgColor: "bg-amber-100 dark:bg-amber-900/30",
@@ -115,27 +116,21 @@ export default function Dashboard() {
       : []),
   ];
 
-  // Recent activity (placeholder)
-  const recentActivity = [
-    {
-      type: "case",
-      title: "Chest X-Ray - Pneumothorax",
-      status: "approved",
-      time: "2 hours ago",
-    },
-    {
-      type: "quiz",
-      title: "Abdominal CT Interpretation",
-      status: "completed",
-      time: "Yesterday",
-    },
-    {
-      type: "case",
-      title: "MRI Brain - Multiple Sclerosis",
-      status: "pending",
-      time: "2 days ago",
-    },
-  ];
+  const statusIcon = (status: string) => {
+    if (status === "approved") return <CheckCircle2 className="h-4 w-4 text-emerald-500 shrink-0" />;
+    if (status === "completed") return <CheckCircle2 className="h-4 w-4 text-blue-500 shrink-0" />;
+    if (status === "message") return <MessageSquare className="h-4 w-4 text-purple-500 shrink-0" />;
+    return <Clock className="h-4 w-4 text-amber-500 shrink-0" />;
+  };
+
+  const statusBadgeClass = (status: string) => {
+    if (status === "approved") return "status-approved";
+    if (status === "completed")
+      return "bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300";
+    if (status === "message")
+      return "bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-300";
+    return "status-pending";
+  };
 
   return (
     <AppLayout
@@ -216,21 +211,18 @@ export default function Dashboard() {
               <CardDescription className="text-xs sm:text-sm">Your latest cases and quizzes</CardDescription>
             </CardHeader>
             <CardContent className="p-4 pt-0 sm:p-6 sm:pt-0 space-y-3 sm:space-y-4">
-              {recentActivity.map((activity, index) => (
+              {recentActivity.length === 0 && (
+                <div className="text-sm text-muted-foreground py-4 text-center">
+                  No recent activity yet.
+                </div>
+              )}
+              {recentActivity.map((activity) => (
                 <div
-                  key={index}
+                  key={activity.id}
                   className="flex items-center justify-between py-2 border-b last:border-0 gap-2"
                 >
                   <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
-                    {activity.status === "approved" && (
-                      <CheckCircle2 className="h-4 w-4 text-emerald-500 shrink-0" />
-                    )}
-                    {activity.status === "completed" && (
-                      <CheckCircle2 className="h-4 w-4 text-blue-500 shrink-0" />
-                    )}
-                    {activity.status === "pending" && (
-                      <Clock className="h-4 w-4 text-amber-500 shrink-0" />
-                    )}
+                    {statusIcon(activity.status)}
                     <div className="min-w-0 flex-1">
                       <p className="text-sm font-medium truncate">{activity.title}</p>
                       <p className="text-xs text-muted-foreground">
@@ -240,13 +232,7 @@ export default function Dashboard() {
                   </div>
                   <Badge
                     variant="outline"
-                    className={`text-xs shrink-0 ${
-                      activity.status === "approved"
-                        ? "status-approved"
-                        : activity.status === "completed"
-                        ? "bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300"
-                        : "status-pending"
-                    }`}
+                    className={`text-xs shrink-0 ${statusBadgeClass(activity.status)}`}
                   >
                     {activity.status}
                   </Badge>
