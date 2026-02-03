@@ -2,9 +2,11 @@ import { ReactNode } from "react";
 import { Navigate } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
 import { AppSidebar } from "./AppSidebar";
+import { MobileNav } from "./MobileNav";
 import { SidebarProvider, SidebarInset, SidebarTrigger } from "@/components/ui/sidebar";
 import { Separator } from "@/components/ui/separator";
 import { Loader2 } from "lucide-react";
+import { useIsMobile } from "@/hooks/use-mobile";
 
 interface AppLayoutProps {
   children: ReactNode;
@@ -14,6 +16,7 @@ interface AppLayoutProps {
 
 export function AppLayout({ children, title, description }: AppLayoutProps) {
   const { user, isLoading } = useAuth();
+  const isMobile = useIsMobile();
 
   if (isLoading) {
     return (
@@ -29,24 +32,38 @@ export function AppLayout({ children, title, description }: AppLayoutProps) {
 
   return (
     <SidebarProvider>
-      <AppSidebar />
-      <SidebarInset>
-        <header className="flex h-16 shrink-0 items-center gap-2 border-b px-4">
-          <SidebarTrigger className="-ml-1" />
+      {/* Desktop sidebar - hidden on mobile */}
+      <div className="hidden sm:block">
+        <AppSidebar />
+      </div>
+      <SidebarInset className="flex flex-col">
+        <header className="flex h-14 sm:h-16 shrink-0 items-center gap-2 border-b px-3 sm:px-4">
+          {/* Only show sidebar trigger on desktop */}
+          <SidebarTrigger className="-ml-1 hidden sm:flex" />
           {(title || description) && (
             <>
-              <Separator orientation="vertical" className="mr-2 h-4" />
-              <div className="flex flex-col">
-                {title && <h1 className="text-lg font-semibold">{title}</h1>}
+              <Separator orientation="vertical" className="mr-2 h-4 hidden sm:block" />
+              <div className="flex flex-col min-w-0 flex-1">
+                {title && (
+                  <h1 className="text-base sm:text-lg font-semibold truncate">
+                    {title}
+                  </h1>
+                )}
                 {description && (
-                  <p className="text-sm text-muted-foreground">{description}</p>
+                  <p className="text-xs sm:text-sm text-muted-foreground truncate hidden sm:block">
+                    {description}
+                  </p>
                 )}
               </div>
             </>
           )}
         </header>
-        <main className="flex-1 overflow-auto p-4 md:p-6">{children}</main>
+        <main className={`flex-1 overflow-auto p-3 sm:p-4 md:p-6 ${isMobile ? 'pb-mobile-nav' : ''}`}>
+          {children}
+        </main>
       </SidebarInset>
+      {/* Mobile bottom navigation */}
+      <MobileNav />
     </SidebarProvider>
   );
 }

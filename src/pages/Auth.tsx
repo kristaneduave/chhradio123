@@ -127,33 +127,33 @@ export default function Auth() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-background via-secondary/30 to-accent/20 p-4">
+    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-background via-secondary/30 to-accent/20 p-4 pt-safe pb-safe">
       <div className="w-full max-w-md">
         {/* Logo and Title */}
-        <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-primary text-primary-foreground mb-4">
-            <Stethoscope className="h-8 w-8" />
+        <div className="text-center mb-6 sm:mb-8">
+          <div className="inline-flex items-center justify-center w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-primary text-primary-foreground mb-3 sm:mb-4">
+            <Stethoscope className="h-7 w-7 sm:h-8 sm:w-8" />
           </div>
-          <h1 className="text-2xl font-bold text-foreground">RadLearn</h1>
-          <p className="text-muted-foreground mt-1">Radiology Educational Platform</p>
+          <h1 className="text-xl sm:text-2xl font-bold text-foreground">RadLearn</h1>
+          <p className="text-muted-foreground text-sm sm:text-base mt-1">Radiology Educational Platform</p>
         </div>
 
         <Card className="border-0 shadow-xl">
           <Tabs defaultValue="login" className="w-full">
-            <TabsList className="grid w-full grid-cols-2">
-              <TabsTrigger value="login">Login</TabsTrigger>
-              <TabsTrigger value="signup">Sign Up</TabsTrigger>
+            <TabsList className="grid w-full grid-cols-2 h-11">
+              <TabsTrigger value="login" className="min-h-[40px]">Login</TabsTrigger>
+              <TabsTrigger value="signup" className="min-h-[40px]">Sign Up</TabsTrigger>
             </TabsList>
 
             <TabsContent value="login">
               <form onSubmit={handleLogin}>
-                <CardHeader>
-                  <CardTitle>Welcome back</CardTitle>
-                  <CardDescription>
+                <CardHeader className="p-4 sm:p-6">
+                  <CardTitle className="text-lg sm:text-xl">Welcome back</CardTitle>
+                  <CardDescription className="text-xs sm:text-sm">
                     Sign in to access your radiology learning portal
                   </CardDescription>
                 </CardHeader>
-                <CardContent className="space-y-4">
+                <CardContent className="space-y-4 p-4 pt-0 sm:p-6 sm:pt-0">
                   <div className="space-y-2">
                     <Label htmlFor="login-email">Email</Label>
                     <Input
@@ -163,6 +163,7 @@ export default function Auth() {
                       value={loginEmail}
                       onChange={(e) => setLoginEmail(e.target.value)}
                       required
+                      className="h-12 sm:h-10"
                     />
                   </div>
                   <div className="space-y-2">
@@ -174,11 +175,12 @@ export default function Auth() {
                       value={loginPassword}
                       onChange={(e) => setLoginPassword(e.target.value)}
                       required
+                      className="h-12 sm:h-10"
                     />
                   </div>
                 </CardContent>
-                <CardFooter>
-                  <Button type="submit" className="w-full" disabled={isSubmitting}>
+                <CardFooter className="p-4 pt-0 sm:p-6 sm:pt-0">
+                  <Button type="submit" className="w-full min-h-[48px] sm:min-h-[44px] touch-manipulation" disabled={isSubmitting}>
                     {isSubmitting ? (
                       <>
                         <Loader2 className="mr-2 h-4 w-4 animate-spin" />
@@ -194,13 +196,13 @@ export default function Auth() {
 
             <TabsContent value="signup">
               <form onSubmit={handleSignup}>
-                <CardHeader>
-                  <CardTitle>Create an account</CardTitle>
-                  <CardDescription>
+                <CardHeader className="p-4 sm:p-6">
+                  <CardTitle className="text-lg sm:text-xl">Create an account</CardTitle>
+                  <CardDescription className="text-xs sm:text-sm">
                     Join the radiology learning community
                   </CardDescription>
                 </CardHeader>
-                <CardContent className="space-y-4">
+                <CardContent className="space-y-4 p-4 pt-0 sm:p-6 sm:pt-0">
                   <div className="space-y-2">
                     <Label htmlFor="display-name">Display Name</Label>
                     <Input
@@ -210,6 +212,7 @@ export default function Auth() {
                       value={displayName}
                       onChange={(e) => setDisplayName(e.target.value)}
                       required
+                      className="h-12 sm:h-10"
                     />
                   </div>
                   <div className="space-y-2">
@@ -221,12 +224,13 @@ export default function Auth() {
                       value={signupEmail}
                       onChange={(e) => setSignupEmail(e.target.value)}
                       required
+                      className="h-12 sm:h-10"
                     />
                   </div>
                   <div className="space-y-2">
                     <Label htmlFor="role">Role</Label>
                     <Select value={selectedRole} onValueChange={(v) => setSelectedRole(v as AppRole)}>
-                      <SelectTrigger>
+                      <SelectTrigger className="h-12 sm:h-10">
                         <SelectValue placeholder="Select your role" />
                       </SelectTrigger>
                       <SelectContent>
@@ -264,6 +268,7 @@ export default function Auth() {
                       onChange={(e) => setSignupPassword(e.target.value)}
                       required
                       minLength={6}
+                      className="h-12 sm:h-10"
                     />
                   </div>
                   <div className="space-y-2">
@@ -276,11 +281,12 @@ export default function Auth() {
                       onChange={(e) => setSignupConfirmPassword(e.target.value)}
                       required
                       minLength={6}
+                      className="h-12 sm:h-10"
                     />
                   </div>
                 </CardContent>
-                <CardFooter>
-                  <Button type="submit" className="w-full" disabled={isSubmitting}>
+                <CardFooter className="p-4 pt-0 sm:p-6 sm:pt-0">
+                  <Button type="submit" className="w-full min-h-[48px] sm:min-h-[44px] touch-manipulation" disabled={isSubmitting}>
                     {isSubmitting ? (
                       <>
                         <Loader2 className="mr-2 h-4 w-4 animate-spin" />
@@ -296,7 +302,7 @@ export default function Auth() {
           </Tabs>
         </Card>
 
-        <p className="text-center text-sm text-muted-foreground mt-6">
+        <p className="text-center text-xs sm:text-sm text-muted-foreground mt-4 sm:mt-6">
           By continuing, you agree to our Terms of Service and Privacy Policy.
         </p>
       </div>

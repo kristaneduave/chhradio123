@@ -111,27 +111,27 @@ export default function QuizTake() {
 
   return (
     <AppLayout title={quiz.title} description={quiz.description || undefined}>
-      <div className="max-w-3xl mx-auto space-y-6">
+      <div className="max-w-3xl mx-auto space-y-4 sm:space-y-6">
         {/* Progress Header */}
-        <Card>
-          <CardContent className="pt-6">
+        <Card className="sticky top-0 z-10 bg-card/95 backdrop-blur supports-[backdrop-filter]:bg-card/80">
+          <CardContent className="p-4 sm:pt-6 sm:p-6">
             {showResults && currentAttempt ? (
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-4">
-                  <Trophy className="h-8 w-8 text-primary" />
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div className="flex items-center gap-3 sm:gap-4">
+                  <Trophy className="h-6 w-6 sm:h-8 sm:w-8 text-primary shrink-0" />
                   <div>
-                    <p className="text-lg font-semibold">Quiz Completed!</p>
-                    <p className="text-muted-foreground">
+                    <p className="text-base sm:text-lg font-semibold">Quiz Completed!</p>
+                    <p className="text-sm text-muted-foreground">
                       You scored {currentAttempt.score}% ({Math.round((currentAttempt.score / 100) * totalQuestions)}/{totalQuestions} correct)
                     </p>
                   </div>
                 </div>
-                <div className="flex gap-2">
-                  <Button variant="outline" onClick={handleRetake}>
+                <div className="flex flex-col sm:flex-row gap-2">
+                  <Button variant="outline" onClick={handleRetake} className="min-h-[44px] touch-manipulation">
                     <RotateCcw className="h-4 w-4 mr-2" />
                     Retake Quiz
                   </Button>
-                  <Button onClick={() => navigate("/quizzes")}>
+                  <Button onClick={() => navigate("/quizzes")} className="min-h-[44px] touch-manipulation">
                     Back to Quizzes
                   </Button>
                 </div>
@@ -144,7 +144,7 @@ export default function QuizTake() {
                     {answeredCount} of {totalQuestions} answered
                   </span>
                 </div>
-                <Progress value={progress} className="h-2" />
+                <Progress value={progress} className="h-2 sm:h-2" />
               </div>
             )}
           </CardContent>
@@ -171,10 +171,10 @@ export default function QuizTake() {
 
         {/* Submit Button */}
         {!showResults && (
-          <Card>
-            <CardContent className="pt-6">
-              <div className="flex items-center justify-between">
-                <p className="text-sm text-muted-foreground">
+          <Card className="sticky bottom-0 sm:relative z-10 bg-card/95 backdrop-blur supports-[backdrop-filter]:bg-card/80 mb-safe sm:mb-0">
+            <CardContent className="p-4 sm:pt-6 sm:p-6">
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+                <p className="text-sm text-muted-foreground text-center sm:text-left">
                   {answeredCount === totalQuestions
                     ? "All questions answered. Ready to submit!"
                     : `${totalQuestions - answeredCount} question${totalQuestions - answeredCount !== 1 ? "s" : ""} remaining`}
@@ -182,6 +182,7 @@ export default function QuizTake() {
                 <Button
                   onClick={() => setShowSubmitDialog(true)}
                   disabled={answeredCount === 0}
+                  className="min-h-[48px] sm:min-h-[44px] touch-manipulation w-full sm:w-auto"
                 >
                   <CheckCircle2 className="h-4 w-4 mr-2" />
                   Submit Quiz

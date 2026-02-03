@@ -202,10 +202,10 @@ export function QuizQuestionForm({
 
   return (
     <Card>
-      <CardHeader>
-        <CardTitle className="text-lg">Add New Question</CardTitle>
+      <CardHeader className="p-4 sm:p-6">
+        <CardTitle className="text-base sm:text-lg">Add New Question</CardTitle>
       </CardHeader>
-      <CardContent>
+      <CardContent className="p-4 pt-0 sm:p-6 sm:pt-0">
         <form onSubmit={handleSubmit} className="space-y-4">
           {/* Question Type */}
           <div className="space-y-2">
@@ -220,7 +220,7 @@ export function QuizQuestionForm({
                 }
               }}
             >
-              <SelectTrigger>
+              <SelectTrigger className="h-12 sm:h-10">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -264,7 +264,7 @@ export function QuizQuestionForm({
                   variant="outline"
                   onClick={() => fileInputRef.current?.click()}
                   disabled={isUploading}
-                  className="flex-1"
+                  className="flex-1 min-h-[48px] sm:min-h-[44px] touch-manipulation"
                 >
                   {isUploading ? (
                     <>
@@ -280,7 +280,7 @@ export function QuizQuestionForm({
                 </Button>
               </div>
               {imageUrl && (
-                <div className="mt-2 rounded-lg overflow-hidden border max-w-xs relative">
+                <div className="mt-2 rounded-lg overflow-hidden border max-w-full sm:max-w-xs relative">
                   <img
                     src={imageUrl}
                     alt="Preview"
@@ -290,7 +290,7 @@ export function QuizQuestionForm({
                     type="button"
                     variant="destructive"
                     size="sm"
-                    className="absolute top-2 right-2"
+                    className="absolute top-2 right-2 min-h-[36px] min-w-[36px] touch-manipulation"
                     onClick={() => setImageUrl("")}
                   >
                     <Trash2 className="h-3 w-3" />
@@ -311,26 +311,28 @@ export function QuizQuestionForm({
                     variant="outline"
                     size="sm"
                     onClick={handleAddOption}
+                    className="min-h-[36px] touch-manipulation"
                   >
                     <Plus className="h-4 w-4 mr-1" />
-                    Add Option
+                    Add
                   </Button>
                 )}
               </div>
 
-              <RadioGroup value={correctAnswer} onValueChange={setCorrectAnswer}>
+              <RadioGroup value={correctAnswer} onValueChange={setCorrectAnswer} className="space-y-2">
                 {options.map((option, index) => (
-                  <div key={index} className="flex items-center gap-3">
+                  <div key={index} className="flex items-center gap-2 sm:gap-3">
                     <RadioGroupItem
                       value={option}
                       id={`option-${index}`}
                       disabled={option.trim() === ""}
+                      className="h-5 w-5"
                     />
                     <Input
                       value={option}
                       onChange={(e) => handleOptionChange(index, e.target.value)}
                       placeholder={`Option ${String.fromCharCode(65 + index)}`}
-                      className="flex-1"
+                      className="flex-1 h-12 sm:h-10"
                     />
                     {options.length > 2 && (
                       <Button
@@ -338,6 +340,7 @@ export function QuizQuestionForm({
                         variant="ghost"
                         size="icon"
                         onClick={() => handleRemoveOption(index)}
+                        className="min-h-[44px] min-w-[44px] touch-manipulation"
                       >
                         <Trash2 className="h-4 w-4 text-muted-foreground" />
                       </Button>
@@ -359,6 +362,7 @@ export function QuizQuestionForm({
                 value={correctAnswer}
                 onChange={(e) => setCorrectAnswer(e.target.value)}
                 placeholder="Enter the correct answer..."
+                className="h-12 sm:h-10"
               />
               <p className="text-xs text-muted-foreground">
                 Answers will be compared case-insensitively (e.g., "Pneumonia" matches "pneumonia")
@@ -378,13 +382,13 @@ export function QuizQuestionForm({
           </div>
 
           {/* Actions */}
-          <div className="flex gap-2 justify-end pt-4">
+          <div className="flex flex-col sm:flex-row gap-2 justify-end pt-4">
             {onCancel && (
-              <Button type="button" variant="outline" onClick={onCancel}>
+              <Button type="button" variant="outline" onClick={onCancel} className="w-full sm:w-auto min-h-[44px] touch-manipulation">
                 Cancel
               </Button>
             )}
-            <Button type="submit" disabled={!isValid || isSubmitting || isUploading}>
+            <Button type="submit" disabled={!isValid || isSubmitting || isUploading} className="w-full sm:w-auto min-h-[44px] touch-manipulation">
               {isSubmitting ? "Adding..." : "Add Question"}
             </Button>
           </div>

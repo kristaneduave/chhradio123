@@ -136,24 +136,24 @@ export default function QuizEdit() {
 
   return (
     <AppLayout title="Edit Quiz" description={quiz.title}>
-      <div className="max-w-3xl mx-auto space-y-6">
+      <div className="max-w-3xl mx-auto space-y-4 sm:space-y-6">
         {/* Back Button */}
-        <Button variant="ghost" onClick={() => navigate("/quizzes")}>
+        <Button variant="ghost" onClick={() => navigate("/quizzes")} className="min-h-[44px] touch-manipulation -ml-2">
           <ArrowLeft className="h-4 w-4 mr-2" />
           Back to Quizzes
         </Button>
 
         {/* Quiz Details */}
         <Card>
-          <CardHeader>
+          <CardHeader className="p-4 sm:p-6">
             <div className="flex items-center justify-between">
-              <CardTitle>Quiz Details</CardTitle>
+              <CardTitle className="text-base sm:text-lg">Quiz Details</CardTitle>
               <Badge variant={quiz.is_published ? "default" : "secondary"}>
                 {quiz.is_published ? "Published" : "Draft"}
               </Badge>
             </div>
           </CardHeader>
-          <CardContent className="space-y-4">
+          <CardContent className="space-y-4 p-4 pt-0 sm:p-6 sm:pt-0">
             <div className="space-y-2">
               <Label htmlFor="title">Quiz Title *</Label>
               <Input
@@ -161,6 +161,7 @@ export default function QuizEdit() {
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder="e.g., Chest X-Ray Fundamentals"
+                className="h-12 sm:h-10"
               />
             </div>
 
@@ -179,6 +180,7 @@ export default function QuizEdit() {
               <Button
                 onClick={handleSaveDetails}
                 disabled={!title.trim() || updateQuiz.isPending}
+                className="w-full sm:w-auto min-h-[44px] touch-manipulation"
               >
                 <Save className="h-4 w-4 mr-2" />
                 {updateQuiz.isPending ? "Saving..." : "Save Details"}
@@ -189,24 +191,24 @@ export default function QuizEdit() {
 
         {/* Questions List */}
         <Card>
-          <CardHeader>
-            <CardTitle className="text-lg">
+          <CardHeader className="p-4 sm:p-6">
+            <CardTitle className="text-base sm:text-lg">
               Questions ({questions?.length || 0})
             </CardTitle>
           </CardHeader>
-          <CardContent>
+          <CardContent className="p-4 pt-0 sm:p-6 sm:pt-0">
             {questions && questions.length > 0 ? (
-              <div className="space-y-3">
+              <div className="space-y-2 sm:space-y-3">
                 {questions.map((q, index) => (
                   <div
                     key={q.id}
-                    className="flex items-start gap-3 p-3 rounded-lg border bg-muted/30"
+                    className="flex items-start gap-2 sm:gap-3 p-3 rounded-lg border bg-muted/30"
                   >
-                    <Badge variant="outline" className="shrink-0 mt-0.5">
+                    <Badge variant="outline" className="shrink-0 mt-0.5 text-xs">
                       Q{index + 1}
                     </Badge>
                     <div className="flex-1 min-w-0">
-                      <p className="font-medium line-clamp-2">{q.question_text}</p>
+                      <p className="font-medium text-sm line-clamp-2">{q.question_text}</p>
                       <div className="flex gap-2 mt-1">
                         <Badge variant="secondary" className="text-xs">
                           {q.question_type === "mcq" ? "MCQ" : "Image"}
@@ -220,6 +222,7 @@ export default function QuizEdit() {
                       variant="ghost"
                       size="icon"
                       onClick={() => setQuestionToDelete(q.id)}
+                      className="min-h-[44px] min-w-[44px] touch-manipulation"
                     >
                       <Trash2 className="h-4 w-4 text-muted-foreground hover:text-destructive" />
                     </Button>
@@ -227,7 +230,7 @@ export default function QuizEdit() {
                 ))}
               </div>
             ) : (
-              <p className="text-center text-muted-foreground py-6">
+              <p className="text-center text-muted-foreground py-6 text-sm">
                 No questions added yet. Add your first question below.
               </p>
             )}
@@ -242,19 +245,20 @@ export default function QuizEdit() {
 
         {/* Action Buttons */}
         <Card>
-          <CardContent className="pt-6">
-            <div className="flex flex-col sm:flex-row gap-3 justify-between">
+          <CardContent className="p-4 sm:pt-6 sm:p-6">
+            <div className="flex flex-col gap-3">
               <div>
                 {quiz.is_published ? (
-                  <Button variant="outline" onClick={handleUnpublish}>
+                  <Button variant="outline" onClick={handleUnpublish} className="w-full sm:w-auto min-h-[44px] touch-manipulation">
                     Unpublish
                   </Button>
                 ) : null}
               </div>
-              <div className="flex gap-2">
+              <div className="flex flex-col sm:flex-row gap-2">
                 <Button
                   variant="outline"
                   onClick={() => navigate(`/quizzes/${id}`)}
+                  className="w-full sm:w-auto min-h-[44px] touch-manipulation"
                 >
                   <Eye className="h-4 w-4 mr-2" />
                   Preview
@@ -263,6 +267,7 @@ export default function QuizEdit() {
                   <Button
                     onClick={() => setShowPublishDialog(true)}
                     disabled={!questions || questions.length === 0}
+                    className="w-full sm:w-auto min-h-[44px] touch-manipulation"
                   >
                     <Send className="h-4 w-4 mr-2" />
                     Publish Quiz

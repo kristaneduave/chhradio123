@@ -1,7 +1,7 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Clock, FileQuestion, Play, Edit, Eye } from "lucide-react";
+import { FileQuestion, Play, Edit, Eye } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
 
@@ -30,71 +30,70 @@ export function QuizCard({
   const isOwner = user?.id === createdBy;
 
   return (
-    <Card className="hover:shadow-md transition-shadow">
-      <CardHeader className="pb-3">
-        <div className="flex items-start justify-between">
-          <div className="space-y-1">
-            <CardTitle className="text-lg">{title}</CardTitle>
-            {description && (
-              <CardDescription className="line-clamp-2">{description}</CardDescription>
-            )}
+    <Card className="hover:shadow-md transition-shadow flex flex-col">
+      <CardHeader className="pb-3 flex-1">
+        <div className="flex flex-col gap-2">
+          <div className="flex items-start justify-between gap-2">
+            <CardTitle className="text-base sm:text-lg line-clamp-2">{title}</CardTitle>
+            <div className="flex gap-1.5 shrink-0">
+              {!isPublished && (
+                <Badge variant="outline" className="text-muted-foreground text-xs">
+                  Draft
+                </Badge>
+              )}
+              {hasAttempted && lastScore !== null && (
+                <Badge variant="secondary" className="text-xs">
+                  {lastScore}%
+                </Badge>
+              )}
+            </div>
           </div>
-          <div className="flex gap-2">
-            {!isPublished && (
-              <Badge variant="outline" className="text-muted-foreground">
-                Draft
-              </Badge>
-            )}
-            {hasAttempted && lastScore !== null && (
-              <Badge variant="secondary">
-                Score: {lastScore}%
-              </Badge>
-            )}
-          </div>
+          {description && (
+            <CardDescription className="line-clamp-2 text-sm">{description}</CardDescription>
+          )}
         </div>
       </CardHeader>
-      <CardContent>
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-4 text-sm text-muted-foreground">
-            <span className="flex items-center gap-1">
-              <FileQuestion className="h-4 w-4" />
-              {questionCount} questions
-            </span>
-          </div>
-          <div className="flex gap-2">
-            {canCreateQuizzes && isOwner && (
-              <Button variant="outline" size="sm" asChild>
-                <Link to={`/quizzes/${id}/edit`}>
-                  <Edit className="h-4 w-4 mr-1" />
-                  Edit
-                </Link>
-              </Button>
-            )}
-            {isPublished ? (
-              <Button size="sm" asChild>
-                <Link to={`/quizzes/${id}`}>
-                  {hasAttempted ? (
-                    <>
-                      <Eye className="h-4 w-4 mr-1" />
-                      Review
-                    </>
-                  ) : (
-                    <>
-                      <Play className="h-4 w-4 mr-1" />
-                      Start
-                    </>
-                  )}
-                </Link>
-              </Button>
-            ) : (
-              <Button size="sm" variant="outline" asChild>
-                <Link to={`/quizzes/${id}`}>
-                  <Eye className="h-4 w-4 mr-1" />
-                  Preview
-                </Link>
-              </Button>
-            )}
-          </div>
+      <CardContent className="pt-0">
+        {/* Question count */}
+        <div className="flex items-center gap-1.5 text-xs sm:text-sm text-muted-foreground mb-3">
+          <FileQuestion className="h-4 w-4" />
+          <span>{questionCount} questions</span>
+        </div>
+        
+        {/* Action buttons - stacked on mobile */}
+        <div className="flex flex-col sm:flex-row gap-2">
+          {canCreateQuizzes && isOwner && (
+            <Button variant="outline" size="default" asChild className="w-full sm:w-auto min-h-[44px] touch-manipulation">
+              <Link to={`/quizzes/${id}/edit`}>
+                <Edit className="h-4 w-4 mr-2" />
+                Edit
+              </Link>
+            </Button>
+          )}
+          {isPublished ? (
+            <Button size="default" asChild className="w-full sm:w-auto min-h-[44px] touch-manipulation">
+              <Link to={`/quizzes/${id}`}>
+                {hasAttempted ? (
+                  <>
+                    <Eye className="h-4 w-4 mr-2" />
+                    Review
+                  </>
+                ) : (
+                  <>
+                    <Play className="h-4 w-4 mr-2" />
+                    Start Quiz
+                  </>
+                )}
+              </Link>
+            </Button>
+          ) : (
+            <Button size="default" variant="outline" asChild className="w-full sm:w-auto min-h-[44px] touch-manipulation">
+              <Link to={`/quizzes/${id}`}>
+                <Eye className="h-4 w-4 mr-2" />
+                Preview
+              </Link>
+            </Button>
+          )}
         </div>
       </CardContent>
     </Card>

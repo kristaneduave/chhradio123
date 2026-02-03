@@ -31,20 +31,20 @@ export default function Quizzes() {
 
   return (
     <AppLayout title="Quiz Center" description="Test your radiology knowledge">
-      <div className="space-y-6">
+      <div className="space-y-4 sm:space-y-6">
         {/* Header */}
-        <div className="flex flex-col sm:flex-row gap-4 justify-between">
-          <div className="relative flex-1 max-w-md">
+        <div className="flex flex-col gap-3 sm:flex-row sm:gap-4 sm:justify-between">
+          <div className="relative w-full sm:max-w-md">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input
               placeholder="Search quizzes..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="pl-9"
+              className="pl-9 h-11 sm:h-10"
             />
           </div>
           {canCreateQuizzes && (
-            <Button asChild>
+            <Button asChild className="w-full sm:w-auto min-h-[44px] touch-manipulation">
               <Link to="/quizzes/create">
                 <Plus className="h-4 w-4 mr-2" />
                 Create Quiz
@@ -55,28 +55,30 @@ export default function Quizzes() {
 
         {/* Tabs */}
         <Tabs defaultValue="available" className="space-y-4">
-          <TabsList>
-            <TabsTrigger value="available" className="gap-2">
+          <TabsList className="w-full sm:w-auto grid grid-cols-2 sm:flex">
+            <TabsTrigger value="available" className="gap-1.5 sm:gap-2 text-xs sm:text-sm min-h-[40px]">
               <BookOpen className="h-4 w-4" />
-              Available Quizzes
+              <span className="hidden xs:inline">Available</span>
+              <span className="xs:hidden">Quizzes</span>
             </TabsTrigger>
             {canCreateQuizzes && (
-              <TabsTrigger value="my-quizzes" className="gap-2">
+              <TabsTrigger value="my-quizzes" className="gap-1.5 sm:gap-2 text-xs sm:text-sm min-h-[40px]">
                 <GraduationCap className="h-4 w-4" />
-                My Quizzes
+                <span className="hidden xs:inline">My Quizzes</span>
+                <span className="xs:hidden">My</span>
               </TabsTrigger>
             )}
           </TabsList>
 
           <TabsContent value="available" className="space-y-4">
             {isLoading ? (
-              <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+              <div className="grid gap-3 sm:gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
                 {[1, 2, 3].map((i) => (
-                  <Skeleton key={i} className="h-40" />
+                  <Skeleton key={i} className="h-48 sm:h-40" />
                 ))}
               </div>
             ) : publishedQuizzes && publishedQuizzes.length > 0 ? (
-              <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+              <div className="grid gap-3 sm:gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
                 {publishedQuizzes.map((quiz) => {
                   const lastAttempt = getLastAttempt(quiz.id);
                   return (
@@ -95,11 +97,11 @@ export default function Quizzes() {
                 })}
               </div>
             ) : (
-              <div className="text-center py-12 text-muted-foreground">
-                <BookOpen className="h-12 w-12 mx-auto mb-4 opacity-50" />
-                <p>No quizzes available yet.</p>
+              <div className="text-center py-8 sm:py-12 text-muted-foreground">
+                <BookOpen className="h-10 sm:h-12 w-10 sm:w-12 mx-auto mb-3 sm:mb-4 opacity-50" />
+                <p className="text-sm sm:text-base">No quizzes available yet.</p>
                 {canCreateQuizzes && (
-                  <Button asChild className="mt-4">
+                  <Button asChild className="mt-4 min-h-[44px] touch-manipulation">
                     <Link to="/quizzes/create">Create the first quiz</Link>
                   </Button>
                 )}
@@ -110,13 +112,13 @@ export default function Quizzes() {
           {canCreateQuizzes && (
             <TabsContent value="my-quizzes" className="space-y-4">
               {isLoading ? (
-                <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+                <div className="grid gap-3 sm:gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
                   {[1, 2, 3].map((i) => (
-                    <Skeleton key={i} className="h-40" />
+                    <Skeleton key={i} className="h-48 sm:h-40" />
                   ))}
                 </div>
               ) : myQuizzes && myQuizzes.length > 0 ? (
-                <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+                <div className="grid gap-3 sm:gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
                   {myQuizzes.map((quiz) => (
                     <QuizCard
                       key={quiz.id}
@@ -130,10 +132,10 @@ export default function Quizzes() {
                   ))}
                 </div>
               ) : (
-                <div className="text-center py-12 text-muted-foreground">
-                  <GraduationCap className="h-12 w-12 mx-auto mb-4 opacity-50" />
-                  <p>You haven't created any quizzes yet.</p>
-                  <Button asChild className="mt-4">
+                <div className="text-center py-8 sm:py-12 text-muted-foreground">
+                  <GraduationCap className="h-10 sm:h-12 w-10 sm:w-12 mx-auto mb-3 sm:mb-4 opacity-50" />
+                  <p className="text-sm sm:text-base">You haven't created any quizzes yet.</p>
+                  <Button asChild className="mt-4 min-h-[44px] touch-manipulation">
                     <Link to="/quizzes/create">Create your first quiz</Link>
                   </Button>
                 </div>
