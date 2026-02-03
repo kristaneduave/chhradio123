@@ -1,9 +1,28 @@
+import { useState } from "react";
 import { formatDistanceToNow } from "date-fns";
-import { Users, Trophy, Target, TrendingUp, BarChart3 } from "lucide-react";
+import {
+  Users,
+  Trophy,
+  Target,
+  TrendingUp,
+  BarChart3,
+  Download,
+  FileSpreadsheet,
+  FileText,
+} from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { Skeleton } from "@/components/ui/skeleton";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import {
   Table,
   TableBody,
@@ -22,6 +41,11 @@ import {
 } from "@/hooks/useProgressTracking";
 import { useAuth } from "@/hooks/useAuth";
 import { Navigate } from "react-router-dom";
+import {
+  exportResidentStatsCSV,
+  exportQuizStatsCSV,
+  exportProgressReportPDF,
+} from "@/lib/exportProgress";
 
 function StatCard({
   title,
@@ -203,6 +227,23 @@ export default function ProgressDashboard() {
   const { user, isLoading: authLoading } = useAuth();
   const { data: canView, isLoading: permissionLoading } = useCanViewProgress();
   const { data: overallStats, isLoading: statsLoading } = useOverallStats();
+  const { data: residentStats } = useResidentStats();
+  const { data: quizStats } = useQuizStats();
+  const [activeTab, setActiveTab] = useState("residents");
+
+  const handleExportCSV = () => {
+    if (activeTab === "residents" && residentStats) {
+      exportResidentStatsCSV(residentStats);
+    } else if (activeTab === "quizzes" && quizStats) {
+      exportQuizStatsCSV(quizStats);
+    }
+  };
+
+  const handleExportPDF = () => {
+    if (residentStats && quizStats && overallStats) {
+      exportProgressReportPDF(residentStats, quizStats, overallStats);
+    }
+  };
 
   // Redirect if not authenticated
   if (!authLoading && !user) {
@@ -230,14 +271,41 @@ export default function ProgressDashboard() {
     return <Navigate to="/" replace />;
   }
 
+  const hasData = (residentStats?.length ?? 0) > 0 || (quizStats?.length ?? 0) > 0;
+
   return (
     <AppLayout>
       <div className="container max-w-6xl mx-auto py-6 px-4 pb-24 sm:pb-6">
-        <div className="flex items-center gap-3 mb-6">
-          <BarChart3 className="h-7 w-7 text-primary" />
-          <h1 className="text-2xl font-bold text-foreground">
-            Progress Dashboard
-          </h1>
+        <div className="flex items-center justify-between gap-4 mb-6">
+          <div className="flex items-center gap-3">
+            <BarChart3 className="h-7 w-7 text-primary" />
+            <h1 className="text-2xl font-bold text-foreground">
+              Progress Dashboard
+            </h1>
+          </div>
+
+          {hasData && (
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="outline">
+                  <Download className="h-4 w-4 mr-2" />
+                  Export
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                <DropdownMenuLabel>Export Options</DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem onClick={handleExportCSV}>
+                  <FileSpreadsheet className="h-4 w-4 mr-2" />
+                  Export Current Tab as CSV
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={handleExportPDF}>
+                  <FileText className="h-4 w-4 mr-2" />
+                  Export Full Report as PDF
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          )}
         </div>
 
         {/* Stats Cards */}
@@ -275,7 +343,7 @@ export default function ProgressDashboard() {
         </div>
 
         {/* Tabs for Residents and Quizzes */}
-        <Tabs defaultValue="residents" className="space-y-4">
+        <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-4">
           <TabsList>
             <TabsTrigger value="residents">By Resident</TabsTrigger>
             <TabsTrigger value="quizzes">By Quiz</TabsTrigger>
