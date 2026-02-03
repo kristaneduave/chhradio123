@@ -43,7 +43,13 @@ const formatTimestamp = (value: string) => new Date(value).toLocaleString();
 
 export function ActivityFeed() {
   const { data: conversations, isLoading: messagesLoading } = useConversations();
-  const { data: threads, isLoading: forumsLoading } = useThreads();
+  const {
+    data: threads,
+    isLoading: forumsLoading,
+    isError: forumsError,
+    error: forumsErrorValue,
+    refetch: refetchForums,
+  } = useThreads();
   const { data: notifications, isLoading: alertsLoading } = useNotifications();
 
   const activityData = useMemo(() => {
@@ -101,7 +107,10 @@ export function ActivityFeed() {
 
   const isLoading = messagesLoading || forumsLoading || alertsLoading;
 
-  const renderItems = (items: ActivityItem[]) => {
+  const renderItems = (
+    items: ActivityItem[],
+    options?: { error?: unknown; onRetry?: () => void }
+  ) => {
     if (isLoading && items.length === 0) {
       return (
         <div className="space-y-3">
@@ -113,6 +122,31 @@ export function ActivityFeed() {
     }
 
     if (items.length === 0) {
+      if (options?.error) {
+        return (
+          <Card>
+            <CardContent className="py-10 text-center text-sm text-muted-foreground space-y-3">
+              <div className="mx-auto mb-1 flex size-10 items-center justify-center rounded-full bg-muted text-muted-foreground">
+                <Inbox className="size-5" />
+              </div>
+              <div>
+                We couldn&apos;t load forum activity right now.
+                {options.error instanceof Error && (
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    {options.error.message}
+                  </p>
+                )}
+              </div>
+              {options.onRetry && (
+                <Button variant="outline" size="sm" onClick={options.onRetry}>
+                  Try again
+                </Button>
+              )}
+            </CardContent>
+          </Card>
+        );
+      }
+
       return (
         <Card>
           <CardContent className="py-10 text-center text-sm text-muted-foreground">
@@ -187,7 +221,12 @@ export function ActivityFeed() {
       </TabsList>
       <TabsContent value="all">{renderItems(activityData.allItems)}</TabsContent>
       <TabsContent value="messages">{renderItems(activityData.itemsByType.messages)}</TabsContent>
-      <TabsContent value="forums">{renderItems(activityData.itemsByType.forums)}</TabsContent>
+      <TabsContent value="forums">
+        {renderItems(activityData.itemsByType.forums, {
+          error: forumsError ? forumsErrorValue : undefined,
+          onRetry: forumsError ? refetchForums : undefined,
+        })}
+      </TabsContent>
       <TabsContent value="alerts">{renderItems(activityData.itemsByType.alerts)}</TabsContent>
     </Tabs>
   );

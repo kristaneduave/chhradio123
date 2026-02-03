@@ -56,13 +56,17 @@ export function CreateThreadDialog({ open, onOpenChange }: CreateThreadDialogPro
   });
 
   const onSubmit = async (values: FormValues) => {
-    await createThread.mutateAsync({
-      title: values.title,
-      description: values.description || undefined,
-      case_id: values.case_id || undefined,
-    });
-    form.reset();
-    onOpenChange(false);
+    try {
+      await createThread.mutateAsync({
+        title: values.title,
+        description: values.description || undefined,
+        case_id: values.case_id || undefined,
+      });
+      form.reset();
+      onOpenChange(false);
+    } catch {
+      // Errors are surfaced via the mutation's toast; keep the dialog open.
+    }
   };
 
   return (

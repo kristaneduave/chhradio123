@@ -14,7 +14,13 @@ export default function Forums() {
   const [searchQuery, setSearchQuery] = useState("");
   const [dialogOpen, setDialogOpen] = useState(false);
   
-  const { data: threads, isLoading } = useThreads(searchQuery);
+  const {
+    data: threads,
+    isLoading,
+    isError,
+    error,
+    refetch,
+  } = useThreads(searchQuery);
 
   const pinnedThreads = threads?.filter((t) => t.is_pinned) || [];
   const regularThreads = threads?.filter((t) => !t.is_pinned) || [];
@@ -47,6 +53,20 @@ export default function Forums() {
             {[...Array(5)].map((_, i) => (
               <Skeleton key={i} className="h-20 w-full" />
             ))}
+          </div>
+        ) : isError ? (
+          <div className="rounded-lg border border-destructive/30 bg-destructive/5 p-6 text-center">
+            <h3 className="text-lg font-medium text-foreground mb-2">
+              Unable to load forum threads
+            </h3>
+            <p className="text-sm text-muted-foreground mb-4">
+              {error instanceof Error
+                ? error.message
+                : "Please try again in a moment. If this keeps happening, check your forum permissions."}
+            </p>
+            <Button variant="outline" onClick={() => refetch()}>
+              Try again
+            </Button>
           </div>
         ) : threads?.length === 0 ? (
           <div className="text-center py-12">
