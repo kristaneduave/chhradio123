@@ -274,39 +274,6 @@ export type Database = {
         }
         Relationships: []
       }
-      google_drive_config: {
-        Row: {
-          access_token: string | null
-          configured_at: string | null
-          configured_by: string | null
-          folder_id: string | null
-          id: string
-          is_configured: boolean
-          refresh_token: string | null
-          updated_at: string
-        }
-        Insert: {
-          access_token?: string | null
-          configured_at?: string | null
-          configured_by?: string | null
-          folder_id?: string | null
-          id?: string
-          is_configured?: boolean
-          refresh_token?: string | null
-          updated_at?: string
-        }
-        Update: {
-          access_token?: string | null
-          configured_at?: string | null
-          configured_by?: string | null
-          folder_id?: string | null
-          id?: string
-          is_configured?: boolean
-          refresh_token?: string | null
-          updated_at?: string
-        }
-        Relationships: []
-      }
       messages: {
         Row: {
           content: string
