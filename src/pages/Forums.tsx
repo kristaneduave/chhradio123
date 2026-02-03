@@ -7,11 +7,9 @@ import { AppLayout } from "@/components/layout/AppLayout";
 import { ThreadCard } from "@/components/forums/ThreadCard";
 import { CreateThreadDialog } from "@/components/forums/CreateThreadDialog";
 import { useThreads } from "@/hooks/useForums";
-import { useAuth } from "@/hooks/useAuth";
-import { useLocation, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 
 export default function Forums() {
-  const { user } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
   const [searchQuery, setSearchQuery] = useState("");
@@ -42,18 +40,19 @@ export default function Forums() {
   };
 
   return (
-    <AppLayout>
+    <AppLayout
+      title="Forums"
+      description="Discuss cases, share insights, and collaborate"
+      headerActions={
+        <Button asChild>
+          <Link to="/forums/new">
+            <Plus className="h-4 w-4 mr-2" />
+            New Thread
+          </Link>
+        </Button>
+      }
+    >
       <div className="container max-w-3xl mx-auto py-6 px-4 pb-24 sm:pb-6">
-        <div className="flex items-center justify-between gap-4 mb-6">
-          <h1 className="text-2xl font-bold text-foreground">Forums</h1>
-          {user && (
-            <Button onClick={() => navigate("/forums/new")}>
-              <Plus className="h-4 w-4 mr-2" />
-              New Thread
-            </Button>
-          )}
-        </div>
-
         <div className="relative mb-6">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           <Input
@@ -95,7 +94,7 @@ export default function Forums() {
                 ? "No threads match your search."
                 : "Start the conversation by creating the first thread."}
             </p>
-            {user && !searchQuery && (
+            {!searchQuery && (
               <Button onClick={() => navigate("/forums/new")}>
                 <Plus className="h-4 w-4 mr-2" />
                 Create First Thread
