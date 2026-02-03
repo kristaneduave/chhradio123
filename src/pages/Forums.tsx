@@ -50,7 +50,7 @@ export default function Forums() {
             </p>
           </div>
           <Button asChild>
-            <Link to="/forums/new">
+            <Link to="/forums/new" aria-label="Create a new thread">
               <Plus className="h-4 w-4 mr-2" />
               New Thread
             </Link>
