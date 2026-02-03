@@ -38,7 +38,9 @@ import {
   useResidentStats,
   useQuizStats,
   useOverallStats,
+  useAllQuizAttempts,
 } from "@/hooks/useProgressTracking";
+import { ProgressCharts } from "@/components/progress/ProgressCharts";
 import { useAuth } from "@/hooks/useAuth";
 import { Navigate } from "react-router-dom";
 import {
@@ -229,13 +231,17 @@ export default function ProgressDashboard() {
   const { data: overallStats, isLoading: statsLoading } = useOverallStats();
   const { data: residentStats } = useResidentStats();
   const { data: quizStats } = useQuizStats();
-  const [activeTab, setActiveTab] = useState("residents");
+  const { data: allAttempts, isLoading: attemptsLoading } = useAllQuizAttempts();
+  const [activeTab, setActiveTab] = useState("charts");
 
   const handleExportCSV = () => {
     if (activeTab === "residents" && residentStats) {
       exportResidentStatsCSV(residentStats);
     } else if (activeTab === "quizzes" && quizStats) {
       exportQuizStatsCSV(quizStats);
+    } else if (activeTab === "charts" && residentStats && quizStats && overallStats) {
+      // For charts tab, export full PDF report
+      exportProgressReportPDF(residentStats, quizStats, overallStats);
     }
   };
 
@@ -345,9 +351,14 @@ export default function ProgressDashboard() {
         {/* Tabs for Residents and Quizzes */}
         <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-4">
           <TabsList>
+            <TabsTrigger value="charts">Trends</TabsTrigger>
             <TabsTrigger value="residents">By Resident</TabsTrigger>
             <TabsTrigger value="quizzes">By Quiz</TabsTrigger>
           </TabsList>
+
+          <TabsContent value="charts">
+            <ProgressCharts attempts={allAttempts} isLoading={attemptsLoading} />
+          </TabsContent>
 
           <TabsContent value="residents">
             <Card>
