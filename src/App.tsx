@@ -14,6 +14,7 @@ import Messages from "./pages/Messages";
 import Conversation from "./pages/Conversation";
 import Forums from "./pages/Forums";
 import ForumThread from "./pages/ForumThread";
+import ProgressDashboard from "./pages/ProgressDashboard";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -36,6 +37,7 @@ const App = () => (
             <Route path="/messages/:userId" element={<Conversation />} />
             <Route path="/forums" element={<Forums />} />
             <Route path="/forums/:threadId" element={<ForumThread />} />
+            <Route path="/progress" element={<ProgressDashboard />} />
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
           </Routes>
