@@ -649,7 +649,7 @@ export type Database = {
         | "quiz"
         | "message"
         | "system"
-      quiz_question_type: "mcq" | "image_diagnosis"
+      quiz_question_type: "mcq" | "image_diagnosis" | "free_text"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -797,7 +797,7 @@ export const Constants = {
         "message",
         "system",
       ],
-      quiz_question_type: ["mcq", "image_diagnosis"],
+      quiz_question_type: ["mcq", "image_diagnosis", "free_text"],
     },
   },
 } as const
