@@ -4,6 +4,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { AuthProvider } from "@/hooks/useAuth";
+import { RequireAuth } from "@/components/auth/RequireAuth";
 import Dashboard from "./pages/Dashboard";
 import Auth from "./pages/Auth";
 import Quizzes from "./pages/Quizzes";
@@ -27,17 +28,87 @@ const App = () => (
         <Sonner />
         <BrowserRouter>
           <Routes>
-            <Route path="/" element={<Dashboard />} />
+            <Route
+              path="/"
+              element={
+                <RequireAuth>
+                  <Dashboard />
+                </RequireAuth>
+              }
+            />
             <Route path="/auth" element={<Auth />} />
-            <Route path="/quizzes" element={<Quizzes />} />
-            <Route path="/quizzes/create" element={<QuizCreate />} />
-            <Route path="/quizzes/:id" element={<QuizTake />} />
-            <Route path="/quizzes/:id/edit" element={<QuizEdit />} />
-            <Route path="/messages" element={<Messages />} />
-            <Route path="/messages/:userId" element={<Conversation />} />
-            <Route path="/forums" element={<Forums />} />
-            <Route path="/forums/:threadId" element={<ForumThread />} />
-            <Route path="/progress" element={<ProgressDashboard />} />
+            <Route
+              path="/quizzes"
+              element={
+                <RequireAuth>
+                  <Quizzes />
+                </RequireAuth>
+              }
+            />
+            <Route
+              path="/quizzes/create"
+              element={
+                <RequireAuth>
+                  <QuizCreate />
+                </RequireAuth>
+              }
+            />
+            <Route
+              path="/quizzes/:id"
+              element={
+                <RequireAuth>
+                  <QuizTake />
+                </RequireAuth>
+              }
+            />
+            <Route
+              path="/quizzes/:id/edit"
+              element={
+                <RequireAuth>
+                  <QuizEdit />
+                </RequireAuth>
+              }
+            />
+            <Route
+              path="/messages"
+              element={
+                <RequireAuth>
+                  <Messages />
+                </RequireAuth>
+              }
+            />
+            <Route
+              path="/messages/:userId"
+              element={
+                <RequireAuth>
+                  <Conversation />
+                </RequireAuth>
+              }
+            />
+            <Route
+              path="/forums"
+              element={
+                <RequireAuth>
+                  <Forums />
+                </RequireAuth>
+              }
+            />
+            <Route
+              path="/forums/:threadId"
+              element={
+                <RequireAuth>
+                  <ForumThread />
+                </RequireAuth>
+              }
+            />
+            <Route
+              path="/progress"
+              element={
+                <RequireAuth allowedRoles={["faculty", "training_officer"]}>
+                  <ProgressDashboard />
+                </RequireAuth>
+              }
+            />
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
           </Routes>

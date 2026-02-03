@@ -2,7 +2,7 @@ import { createContext, useContext, useEffect, useState, ReactNode } from "react
 import { supabase } from "@/integrations/supabase/client";
 import { User, Session } from "@supabase/supabase-js";
 
-type AppRole = "faculty" | "training_officer" | "resident";
+export type AppRole = "faculty" | "training_officer" | "resident";
 
 interface UserProfile {
   id: string;
