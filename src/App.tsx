@@ -15,6 +15,14 @@ import Conversation from "./pages/Conversation";
 import Forums from "./pages/Forums";
 import ForumThread from "./pages/ForumThread";
 import ProgressDashboard from "./pages/ProgressDashboard";
+import Cases from "./pages/Cases";
+import CaseDetail from "./pages/CaseDetail";
+import CaseCreate from "./pages/CaseCreate";
+import Notifications from "./pages/Notifications";
+import Library from "./pages/Library";
+import AdminUsers from "./pages/AdminUsers";
+import AdminBackup from "./pages/AdminBackup";
+import AdminSettings from "./pages/AdminSettings";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -38,6 +46,14 @@ const App = () => (
             <Route path="/forums" element={<Forums />} />
             <Route path="/forums/:threadId" element={<ForumThread />} />
             <Route path="/progress" element={<ProgressDashboard />} />
+            <Route path="/cases" element={<Cases />} />
+            <Route path="/cases/new" element={<CaseCreate />} />
+            <Route path="/cases/:id" element={<CaseDetail />} />
+            <Route path="/notifications" element={<Notifications />} />
+            <Route path="/library" element={<Library />} />
+            <Route path="/admin/users" element={<AdminUsers />} />
+            <Route path="/admin/backup" element={<AdminBackup />} />
+            <Route path="/admin/settings" element={<AdminSettings />} />
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
           </Routes>
