@@ -1,22 +1,33 @@
 
-# Messaging System Implementation
+
+# Forums Feature Implementation
 
 ## Overview
-This plan implements a complete messaging system for RadLearn, enabling users to communicate with each other through private conversations. The system includes an inbox view, conversation threads, real-time message updates, and a mobile-optimized interface.
+This plan adds a community discussion forums feature to RadLearn, allowing users to create discussion threads, post replies, and engage in educational conversations. Threads can be standalone or linked to specific radiology cases for case-based discussions.
 
 ---
 
 ## Database Infrastructure
 
-The `messages` table already exists with the correct structure:
-- `id`, `sender_id`, `receiver_id`, `content`, `created_at`, `read_at`
-- RLS policies are in place for viewing, sending, and marking as read
+The database is already set up with the required tables:
+
+**discussion_threads table:**
+- `id`, `title`, `description`, `created_by`, `case_id` (optional)
+- `is_pinned`, `is_locked`, `created_at`, `updated_at`
+- RLS policies allow authenticated users to view/create threads
+- Moderators (Faculty/TO) can pin, lock, and delete threads
+
+**discussion_posts table:**
+- `id`, `thread_id`, `user_id`, `content`, `created_at`, `updated_at`
+- RLS policies allow authenticated users to view/create posts
+- Users can edit/delete their own posts; moderators can moderate all posts
 
 **Required Database Change:**
-Enable real-time updates on the messages table so users see new messages instantly without refreshing.
+Enable real-time updates on both tables for live discussion updates.
 
 ```sql
-ALTER PUBLICATION supabase_realtime ADD TABLE public.messages;
+ALTER PUBLICATION supabase_realtime ADD TABLE public.discussion_threads;
+ALTER PUBLICATION supabase_realtime ADD TABLE public.discussion_posts;
 ```
 
 ---
@@ -24,193 +35,232 @@ ALTER PUBLICATION supabase_realtime ADD TABLE public.messages;
 ## System Architecture
 
 ```text
-Messages Page (/messages)
-+------------------------------------------+
-|  [Search Users]              [New Message]|
-+------------------------------------------+
-|  Conversation List                        |
-|  +--------------------------------------+ |
-|  | Avatar | Name      | Last msg | Time | |
-|  | Avatar | Name      | Last msg | Time | |
-|  | Avatar | Name (unread badge)  | Time | |
-|  +--------------------------------------+ |
-+------------------------------------------+
+Forums List Page (/forums)
++--------------------------------------------------+
+|  [Search]                       [+ New Thread]   |
++--------------------------------------------------+
+|  📌 Pinned Threads                               |
+|  +--------------------------------------------+  |
+|  | [Pin] Title           | 15 replies | 2h ago|  |
+|  +--------------------------------------------+  |
+|                                                  |
+|  All Threads                                     |
+|  +--------------------------------------------+  |
+|  | Avatar | Thread Title    | 5 replies | 1d  |  |
+|  | Avatar | Another Thread  | 12 replies| 3d  |  |
+|  | 🔒     | Locked Thread   | 8 replies | 1w  |  |
+|  +--------------------------------------------+  |
++--------------------------------------------------+
 
-Conversation View (/messages/:userId)
-+------------------------------------------+
-|  [Back]  User Name              [Info]   |
-+------------------------------------------+
-|                                          |
-|  [Their message bubble]                  |
-|                  [Your message bubble]   |
-|  [Their message bubble]                  |
-|                                          |
-+------------------------------------------+
-| [Type a message...]          [Send btn]  |
-+------------------------------------------+
+Thread View Page (/forums/:threadId)
++--------------------------------------------------+
+|  [Back] Thread Title               [🔒 Lock] [📌]|
+|  Posted by User • 2 days ago                     |
+|  Optional: 🔗 Related Case: Chest X-Ray          |
++--------------------------------------------------+
+|  Thread description/initial post                 |
++--------------------------------------------------+
+|  Replies (15)                                    |
+|  +--------------------------------------------+  |
+|  | Avatar | User Name • 1h ago                |  |
+|  |        | Reply content here...             |  |
+|  |        |              [Edit] [Delete]      |  |
+|  +--------------------------------------------+  |
+|  | Avatar | Another User • 30m ago            |  |
+|  |        | Another reply...                  |  |
+|  +--------------------------------------------+  |
++--------------------------------------------------+
+| [Write a reply...]                    [Post]     |
++--------------------------------------------------+
 ```
 
 ---
 
 ## Implementation Plan
 
-### 1. Create useMessages Hook
-Create a comprehensive hook for all messaging operations:
-- `useConversations()` - Fetch all unique conversations with last message and unread count
-- `useMessages(userId)` - Fetch messages with a specific user
-- `useSendMessage()` - Mutation to send a new message
-- `useMarkAsRead(userId)` - Mutation to mark conversation as read
-- `useUnreadCount()` - Get total unread message count
-- Real-time subscription for live updates
+### 1. Create useForums Hook
+Create a hook for all forum operations following the existing pattern (similar to `useQuizzes.tsx`):
+
+**Queries:**
+- `useThreads()` - Fetch all threads with post count, author info, sorted by pinned first, then by latest activity
+- `useThread(threadId)` - Fetch single thread with author profile
+- `useThreadPosts(threadId)` - Fetch all posts for a thread with author profiles
+
+**Mutations:**
+- `useCreateThread()` - Create new discussion thread
+- `useUpdateThread()` - Update thread (for editing or pin/lock by moderators)
+- `useDeleteThread()` - Delete thread (moderators only)
+- `useCreatePost()` - Add reply to thread
+- `useUpdatePost()` - Edit own post
+- `useDeletePost()` - Delete post (own or moderator)
+
+**Real-time:**
+- Subscribe to new posts in active thread
+- Update thread list when new posts arrive
 
 **File to create:**
-- `src/hooks/useMessages.tsx`
+- `src/hooks/useForums.tsx`
 
-### 2. Create Messages Inbox Page
-Main inbox showing all conversations:
-- List of conversations sorted by most recent message
-- Each row shows: user avatar, display name, message preview, timestamp
-- Unread indicator (badge with count or dot)
-- Search/filter users
-- "New Message" button to start a conversation
-- Empty state for no conversations
+---
 
-**File to create:**
-- `src/pages/Messages.tsx`
+### 2. Create Forums List Page
+Main forums page showing all discussion threads:
 
-### 3. Create Conversation View Page
-Individual conversation thread:
-- Header with user info and back button
-- Scrollable message area with chat bubbles
-- Messages grouped by date
-- Sender messages aligned right (blue)
-- Receiver messages aligned left (gray)
-- Timestamps on messages
-- Auto-scroll to bottom on new messages
-- Message input with send button
-- Mark messages as read when viewing
+**Features:**
+- Search threads by title/description
+- Pinned threads shown at top with pin icon
+- Each row shows: author avatar, title, reply count, last activity time
+- Locked threads show lock icon
+- Case-linked threads show case badge
+- "New Thread" button for authenticated users
+- Empty state for no threads
 
 **File to create:**
-- `src/pages/Conversation.tsx`
+- `src/pages/Forums.tsx`
+
+---
+
+### 3. Create Thread View Page
+Individual thread with all replies:
+
+**Features:**
+- Header with thread title, author, timestamp
+- Link to related case (if case_id exists)
+- Original post/description
+- Chronological list of replies
+- Each reply shows: author avatar, name, timestamp, content
+- Edit/Delete buttons on user's own posts
+- Moderator controls: Pin, Lock, Delete buttons
+- Reply input at bottom (disabled if thread is locked)
+- Auto-scroll and real-time updates for new replies
+
+**File to create:**
+- `src/pages/ForumThread.tsx`
+
+---
 
 ### 4. Create Supporting Components
-Build reusable messaging UI components:
+Build reusable forum UI components:
 
-**ConversationList.tsx:**
-- Renders list of conversation previews
-- Handles loading and empty states
-- Click navigates to conversation
+**ThreadCard.tsx:**
+- Displays thread preview in list
+- Shows pin/lock status, reply count, last activity
+- Case badge if linked to case
+- Author avatar and name
 
-**MessageBubble.tsx:**
-- Individual message display
-- Different styling for sent vs received
-- Timestamp formatting
+**ThreadReply.tsx:**
+- Individual reply display
+- Author info with avatar
+- Timestamp formatting (relative time)
+- Edit/Delete actions for own posts
+- Moderator delete option
 
-**NewMessageDialog.tsx:**
-- Modal to select a user to message
-- Search users by name
-- Create new conversation
+**CreateThreadDialog.tsx:**
+- Modal form for new thread
+- Title, description inputs
+- Optional case selector dropdown
+- Form validation
 
 **Files to create:**
-- `src/components/messages/ConversationList.tsx`
-- `src/components/messages/MessageBubble.tsx`
-- `src/components/messages/NewMessageDialog.tsx`
-- `src/components/messages/MessageInput.tsx`
+- `src/components/forums/ThreadCard.tsx`
+- `src/components/forums/ThreadReply.tsx`
+- `src/components/forums/CreateThreadDialog.tsx`
+- `src/components/forums/ReplyInput.tsx`
 
-### 5. Update Navigation
-Add Messages to the mobile navigation with unread badge indicator.
+---
 
-**Files to modify:**
-- `src/components/layout/MobileNav.tsx` - Add messages icon with badge
-- `src/components/layout/AppSidebar.tsx` - Add unread count badge
-- `src/App.tsx` - Add routes for /messages and /messages/:userId
+### 5. Update App Routes
+Add forum routes to the application.
 
-### 6. Update Dashboard
-Connect the "Unread Messages" stat to real data.
+**Routes to add:**
+- `/forums` - Forums list page
+- `/forums/:threadId` - Thread view page
 
 **File to modify:**
-- `src/pages/Dashboard.tsx`
+- `src/App.tsx`
 
 ---
 
 ## Technical Details
 
-### Real-time Subscription Pattern
+### Thread Query with Reply Count
+```typescript
+// Fetch threads with post count and author profile
+const { data: threads } = await supabase
+  .from("discussion_threads")
+  .select(`
+    *,
+    author:profiles!discussion_threads_created_by_fkey(display_name, avatar_url),
+    posts:discussion_posts(count)
+  `)
+  .order("is_pinned", { ascending: false })
+  .order("updated_at", { ascending: false });
+```
+
+### Real-time Subscription for Thread Posts
 ```typescript
 useEffect(() => {
   const channel = supabase
-    .channel('messages-realtime')
+    .channel(`forum-thread-${threadId}`)
     .on(
       'postgres_changes',
       {
         event: 'INSERT',
         schema: 'public',
-        table: 'messages',
-        filter: `receiver_id=eq.${user.id}`,
+        table: 'discussion_posts',
+        filter: `thread_id=eq.${threadId}`,
       },
       (payload) => {
-        queryClient.invalidateQueries(['conversations']);
-        queryClient.invalidateQueries(['messages', senderId]);
+        queryClient.invalidateQueries(['thread-posts', threadId]);
       }
     )
     .subscribe();
 
   return () => { supabase.removeChannel(channel); };
-}, [user.id]);
+}, [threadId]);
 ```
 
-### Conversation Query Pattern
-Conversations are derived by querying messages where the current user is sender OR receiver, then grouping by the other party:
+### Moderator Controls
+Faculty and Training Officers can:
+- Pin/unpin threads (pinned threads appear at top)
+- Lock/unlock threads (locked threads disable new replies)
+- Delete any thread or post
 
-```typescript
-// Get distinct conversation partners
-const { data: sentTo } = await supabase
-  .from('messages')
-  .select('receiver_id')
-  .eq('sender_id', userId);
+---
 
-const { data: receivedFrom } = await supabase
-  .from('messages')
-  .select('sender_id')
-  .eq('receiver_id', userId);
-
-// Combine and deduplicate to get all conversation partners
-```
-
-### Mobile-First Design Principles
-- Touch-friendly message input (min-height 44px)
-- Swipe-back gesture friendly on conversation view
+## Mobile-First Design Principles
+- Touch-friendly thread cards (min-height 64px)
+- Full-width reply input on mobile
+- Swipe-back friendly on thread view
 - Sticky header with back button
-- Keyboard-aware input that stays above keyboard
-- Full-width send button on mobile
+- Bottom sheet for moderator actions on mobile
 
 ---
 
 ## Files Summary
 
 **New Files (8):**
-1. `src/hooks/useMessages.tsx` - All messaging hooks and real-time subscriptions
-2. `src/pages/Messages.tsx` - Inbox/conversation list page
-3. `src/pages/Conversation.tsx` - Individual conversation thread
-4. `src/components/messages/ConversationList.tsx` - Conversation preview list
-5. `src/components/messages/MessageBubble.tsx` - Chat bubble component
-6. `src/components/messages/NewMessageDialog.tsx` - New conversation modal
-7. `src/components/messages/MessageInput.tsx` - Message compose input
+1. `src/hooks/useForums.tsx` - All forum hooks and real-time subscriptions
+2. `src/pages/Forums.tsx` - Forums list page
+3. `src/pages/ForumThread.tsx` - Thread view page
+4. `src/components/forums/ThreadCard.tsx` - Thread preview card
+5. `src/components/forums/ThreadReply.tsx` - Reply component
+6. `src/components/forums/CreateThreadDialog.tsx` - New thread modal
+7. `src/components/forums/ReplyInput.tsx` - Reply input component
 8. Database migration for realtime
 
-**Modified Files (4):**
-1. `src/App.tsx` - Add message routes
-2. `src/components/layout/MobileNav.tsx` - Add messages with badge
-3. `src/components/layout/AppSidebar.tsx` - Add unread badge to sidebar
-4. `src/pages/Dashboard.tsx` - Connect real unread count
+**Modified Files (1):**
+1. `src/App.tsx` - Add forum routes
 
 ---
 
 ## Expected Outcome
 After implementation:
-- Users can view all their conversations in a clean inbox
-- Real-time message delivery without page refresh
-- Unread message indicators throughout the app
-- Mobile-optimized chat interface with touch-friendly inputs
-- Seamless navigation between inbox and conversations
-- Users can start new conversations with any platform user
+- Users can browse all community discussion threads
+- Pinned threads always appear at the top
+- Users can create new threads with optional case linking
+- Full reply functionality with real-time updates
+- Moderators can manage threads (pin, lock, delete)
+- Mobile-optimized interface matching existing app patterns
+- Case-linked discussions for collaborative learning
+
