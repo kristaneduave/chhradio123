@@ -18,6 +18,31 @@ export interface RecentActivityItem {
   createdAt: string;
 }
 
+export interface RecentQuizAttempt {
+  id: string;
+  score: number | null;
+  totalQuestions: number | null;
+  completedAt: string | null;
+  createdAt: string;
+  time: string;
+}
+
+export interface LatestCaseSubmission {
+  id: string;
+  title: string;
+  status: string;
+  createdAt: string;
+  time: string;
+}
+
+export interface PendingFeedbackCase {
+  id: string;
+  title: string;
+  status: string;
+  updatedAt: string;
+  time: string;
+}
+
 export function useDashboardStats() {
   const { user } = useAuth();
 
@@ -146,6 +171,98 @@ export function useRecentActivity(limit = 6) {
       return [...caseItems, ...quizItems, ...messageItems]
         .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
         .slice(0, limit);
+    },
+    enabled: !!user?.id,
+  });
+}
+
+export function useRecentQuizAttempts(limit = 4) {
+  const { user } = useAuth();
+
+  return useQuery({
+    queryKey: ["recent-quiz-attempts", user?.id, limit],
+    queryFn: async (): Promise<RecentQuizAttempt[]> => {
+      if (!user?.id) return [];
+
+      const { data, error } = await supabase
+        .from("quiz_attempts")
+        .select("id,score,total_questions,completed_at,created_at")
+        .eq("user_id", user.id)
+        .order("created_at", { ascending: false })
+        .limit(limit);
+
+      if (error) throw error;
+
+      return (data ?? []).map((attempt) => {
+        const timestamp = attempt.completed_at ?? attempt.created_at;
+        return {
+          id: attempt.id,
+          score: attempt.score,
+          totalQuestions: attempt.total_questions,
+          completedAt: attempt.completed_at,
+          createdAt: attempt.created_at,
+          time: formatDistanceToNow(new Date(timestamp), { addSuffix: true }),
+        };
+      });
+    },
+    enabled: !!user?.id,
+  });
+}
+
+export function useLatestCaseSubmissions(limit = 4) {
+  const { user } = useAuth();
+
+  return useQuery({
+    queryKey: ["latest-case-submissions", user?.id, limit],
+    queryFn: async (): Promise<LatestCaseSubmission[]> => {
+      if (!user?.id) return [];
+
+      const { data, error } = await supabase
+        .from("cases")
+        .select("id,title,status,created_at")
+        .eq("submitted_by", user.id)
+        .order("created_at", { ascending: false })
+        .limit(limit);
+
+      if (error) throw error;
+
+      return (data ?? []).map((caseItem) => ({
+        id: caseItem.id,
+        title: caseItem.title,
+        status: caseItem.status,
+        createdAt: caseItem.created_at,
+        time: formatDistanceToNow(new Date(caseItem.created_at), { addSuffix: true }),
+      }));
+    },
+    enabled: !!user?.id,
+  });
+}
+
+export function usePendingFeedback(limit = 4) {
+  const { user } = useAuth();
+
+  return useQuery({
+    queryKey: ["pending-feedback", user?.id, limit],
+    queryFn: async (): Promise<PendingFeedbackCase[]> => {
+      if (!user?.id) return [];
+
+      const { data, error } = await supabase
+        .from("cases")
+        .select("id,title,status,updated_at")
+        .eq("submitted_by", user.id)
+        .in("status", ["pending_approval", "rejected"])
+        .order("updated_at", { ascending: false })
+        .limit(limit);
+
+      if (error) throw error;
+
+      return (data ?? []).map((caseItem) => ({
+        id: caseItem.id,
+        title: caseItem.title,
+        status: caseItem.status,
+        updatedAt: caseItem.updated_at,
+        time: formatDistanceToNow(new Date(caseItem.updated_at), { addSuffix: true }),
+      }));
     },
     enabled: !!user?.id,
   });
