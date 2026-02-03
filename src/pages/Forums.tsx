@@ -40,7 +40,18 @@ export default function Forums() {
   };
 
   return (
-    <AppLayout>
+    <AppLayout
+      title="Forums"
+      description="Discuss cases, share insights, and collaborate"
+      headerActions={
+        <Button asChild>
+          <Link to="/forums/new">
+            <Plus className="h-4 w-4 mr-2" />
+            New Thread
+          </Link>
+        </Button>
+      }
+    >
       <div className="container max-w-3xl mx-auto py-6 px-4 pb-24 sm:pb-6">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4 mb-6">
           <div>
