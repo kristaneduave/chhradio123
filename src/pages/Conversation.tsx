@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useMemo } from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { Button } from "@/components/ui/button";
@@ -9,6 +9,7 @@ import { MessageBubble } from "@/components/messages/MessageBubble";
 import { MessageInput } from "@/components/messages/MessageInput";
 import { TypingIndicator } from "@/components/messages/TypingIndicator";
 import { useMessages, useSendMessage, useMarkAsRead, useUserProfile } from "@/hooks/useMessages";
+import { useMessageReactions, useToggleReaction } from "@/hooks/useMessageReactions";
 import { useTypingIndicator } from "@/hooks/useTypingIndicator";
 import { useAuth } from "@/hooks/useAuth";
 import { ArrowLeft, MessageSquare } from "lucide-react";
@@ -59,6 +60,11 @@ export default function Conversation() {
   const sendMessage = useSendMessage();
   const markAsRead = useMarkAsRead(userId);
   const { isPartnerTyping, notifyTyping, notifyStoppedTyping } = useTypingIndicator(userId);
+  const toggleReaction = useToggleReaction();
+
+  // Get all message IDs for reactions query
+  const messageIds = useMemo(() => messages?.map((m) => m.id) || [], [messages]);
+  const { data: reactionsMap } = useMessageReactions(messageIds);
 
   // Mark messages as read when viewing
   useEffect(() => {
@@ -76,6 +82,10 @@ export default function Conversation() {
     if (userId) {
       sendMessage.mutate({ receiverId: userId, content });
     }
+  };
+
+  const handleReact = (messageId: string, emoji: string) => {
+    toggleReaction.mutate({ messageId, emoji });
   };
 
   // Group messages by date
@@ -177,10 +187,13 @@ export default function Conversation() {
                       return (
                         <MessageBubble
                           key={message.id}
+                          messageId={message.id}
                           content={message.content}
                           timestamp={message.created_at}
                           isSent={isSent}
                           showTimestamp={showTimestamp}
+                          reactions={reactionsMap?.[message.id] || []}
+                          onReact={(emoji) => handleReact(message.id, emoji)}
                         />
                       );
                     })}
