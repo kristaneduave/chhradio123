@@ -208,7 +208,7 @@ export function AppSidebar() {
                       <span>{item.title}</span>
                     </Link>
                   </SidebarMenuButton>
-                  {item.href === "/messages" && unreadCount && unreadCount > 0 && (
+                  {item.href === "/messages" && (unreadCount ?? 0) > 0 && (
                     <SidebarMenuBadge className="bg-destructive text-destructive-foreground">
                       {unreadCount > 99 ? "99+" : unreadCount}
                     </SidebarMenuBadge>
