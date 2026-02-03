@@ -194,6 +194,7 @@ export default function Conversation() {
                           showTimestamp={showTimestamp}
                           reactions={reactionsMap?.[message.id] || []}
                           onReact={(emoji) => handleReact(message.id, emoji)}
+                          isRead={isSent && !!message.read_at}
                         />
                       );
                     })}
