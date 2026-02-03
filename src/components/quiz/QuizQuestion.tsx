@@ -40,42 +40,44 @@ export function QuizQuestion({
       showResults && isCorrect && "border-green-500/50 bg-green-50/50 dark:bg-green-950/20",
       showResults && isIncorrect && "border-red-500/50 bg-red-50/50 dark:bg-red-950/20"
     )}>
-      <CardHeader className="pb-3">
-        <div className="flex items-start justify-between gap-4">
-          <div className="flex items-start gap-3">
-            <Badge variant="outline" className="shrink-0">
+      <CardHeader className="pb-3 p-4 sm:p-6 sm:pb-3">
+        <div className="flex items-start justify-between gap-3">
+          <div className="flex items-start gap-2 sm:gap-3 flex-1 min-w-0">
+            <Badge variant="outline" className="shrink-0 text-xs">
               Q{questionNumber}
             </Badge>
-            <div className="space-y-2">
-              <CardTitle className="text-base font-medium leading-relaxed">
+            <div className="space-y-2 min-w-0">
+              <CardTitle className="text-sm sm:text-base font-medium leading-relaxed">
                 {questionText}
               </CardTitle>
-              {questionType === "image_diagnosis" && (
-                <Badge variant="secondary" className="text-xs">
-                  <ImageIcon className="h-3 w-3 mr-1" />
-                  Image Diagnosis
-                </Badge>
-              )}
-              {questionType === "free_text" && (
-                <Badge variant="secondary" className="text-xs">
-                  <FileText className="h-3 w-3 mr-1" />
-                  Free Text Answer
-                </Badge>
-              )}
+              <div className="flex flex-wrap gap-1.5">
+                {questionType === "image_diagnosis" && (
+                  <Badge variant="secondary" className="text-xs">
+                    <ImageIcon className="h-3 w-3 mr-1" />
+                    Image
+                  </Badge>
+                )}
+                {questionType === "free_text" && (
+                  <Badge variant="secondary" className="text-xs">
+                    <FileText className="h-3 w-3 mr-1" />
+                    Free Text
+                  </Badge>
+                )}
+              </div>
             </div>
           </div>
           {showResults && (
             <div className="shrink-0">
               {isCorrect ? (
-                <CheckCircle2 className="h-6 w-6 text-green-600" />
+                <CheckCircle2 className="h-5 w-5 sm:h-6 sm:w-6 text-green-600" />
               ) : isIncorrect ? (
-                <XCircle className="h-6 w-6 text-red-600" />
+                <XCircle className="h-5 w-5 sm:h-6 sm:w-6 text-red-600" />
               ) : null}
             </div>
           )}
         </div>
       </CardHeader>
-      <CardContent className="space-y-4">
+      <CardContent className="space-y-4 p-4 pt-0 sm:p-6 sm:pt-0">
         {imageUrl && (
           <div className="rounded-lg overflow-hidden border bg-muted/50">
             <img
@@ -110,7 +112,7 @@ export function QuizQuestion({
                 placeholder="Type your answer..."
                 value={selectedAnswer || ""}
                 onChange={(e) => onAnswerChange?.(e.target.value)}
-                className="text-base"
+                className="text-base h-12 sm:h-10"
               />
             )}
           </div>
@@ -132,14 +134,14 @@ export function QuizQuestion({
                 <div
                   key={index}
                   className={cn(
-                    "flex items-center space-x-3 rounded-lg border p-3 transition-colors",
-                    !showResults && "hover:bg-muted/50 cursor-pointer",
+                    "flex items-center space-x-3 rounded-lg border p-3 sm:p-3 transition-colors touch-manipulation min-h-[52px]",
+                    !showResults && "hover:bg-muted/50 active:bg-muted cursor-pointer",
                     isThisCorrect && "border-green-500 bg-green-50 dark:bg-green-950/30",
                     isThisWrong && "border-red-500 bg-red-50 dark:bg-red-950/30",
                     !showResults && isThisSelected && "border-primary bg-primary/5"
                   )}
                 >
-                  <RadioGroupItem value={option} id={`q${questionNumber}-${index}`} />
+                  <RadioGroupItem value={option} id={`q${questionNumber}-${index}`} className="h-5 w-5" />
                   <Label
                     htmlFor={`q${questionNumber}-${index}`}
                     className={cn(
@@ -163,9 +165,9 @@ export function QuizQuestion({
         )}
 
         {showResults && explanation && (
-          <div className="mt-4 rounded-lg bg-muted/50 p-4 border-l-4 border-primary">
-            <p className="text-sm font-medium mb-1">Explanation:</p>
-            <p className="text-sm text-muted-foreground">{explanation}</p>
+          <div className="mt-4 rounded-lg bg-muted/50 p-3 sm:p-4 border-l-4 border-primary">
+            <p className="text-xs sm:text-sm font-medium mb-1">Explanation:</p>
+            <p className="text-xs sm:text-sm text-muted-foreground">{explanation}</p>
           </div>
         )}
       </CardContent>

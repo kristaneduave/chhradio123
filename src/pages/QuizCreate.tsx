@@ -102,7 +102,7 @@ export default function QuizCreate() {
       title={step === "details" ? "Create New Quiz" : "Add Questions"}
       description={step === "details" ? "Set up your quiz details" : title}
     >
-      <div className="max-w-3xl mx-auto space-y-6">
+      <div className="max-w-3xl mx-auto space-y-4 sm:space-y-6">
         {/* Back Button */}
         <Button
           variant="ghost"
@@ -113,6 +113,7 @@ export default function QuizCreate() {
               navigate("/quizzes");
             }
           }}
+          className="min-h-[44px] touch-manipulation -ml-2"
         >
           <ArrowLeft className="h-4 w-4 mr-2" />
           {step === "questions" ? "Back to Details" : "Back to Quizzes"}
@@ -121,13 +122,13 @@ export default function QuizCreate() {
         {step === "details" ? (
           /* Step 1: Quiz Details */
           <Card>
-            <CardHeader>
-              <CardTitle>Quiz Details</CardTitle>
-              <CardDescription>
+            <CardHeader className="p-4 sm:p-6">
+              <CardTitle className="text-base sm:text-lg">Quiz Details</CardTitle>
+              <CardDescription className="text-xs sm:text-sm">
                 Enter the basic information for your quiz
               </CardDescription>
             </CardHeader>
-            <CardContent className="space-y-4">
+            <CardContent className="space-y-4 p-4 pt-0 sm:p-6 sm:pt-0">
               <div className="space-y-2">
                 <Label htmlFor="title">Quiz Title *</Label>
                 <Input
@@ -135,6 +136,7 @@ export default function QuizCreate() {
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
                   placeholder="e.g., Chest X-Ray Fundamentals"
+                  className="h-12 sm:h-10"
                 />
               </div>
 
@@ -153,6 +155,7 @@ export default function QuizCreate() {
                 <Button
                   onClick={handleCreateQuiz}
                   disabled={!title.trim() || createQuiz.isPending}
+                  className="w-full sm:w-auto min-h-[44px] touch-manipulation"
                 >
                   {createQuiz.isPending ? "Creating..." : "Continue to Questions"}
                 </Button>
@@ -161,30 +164,30 @@ export default function QuizCreate() {
           </Card>
         ) : (
           /* Step 2: Add Questions */
-          <div className="space-y-6">
+          <div className="space-y-4 sm:space-y-6">
             {/* Questions List */}
             {questions.length > 0 && (
               <Card>
-                <CardHeader>
+                <CardHeader className="p-4 sm:p-6">
                   <div className="flex items-center justify-between">
-                    <CardTitle className="text-lg">
+                    <CardTitle className="text-base sm:text-lg">
                       Questions ({questions.length})
                     </CardTitle>
                     <Badge variant="secondary">Draft</Badge>
                   </div>
                 </CardHeader>
-                <CardContent>
-                  <div className="space-y-3">
+                <CardContent className="p-4 pt-0 sm:p-6 sm:pt-0">
+                  <div className="space-y-2 sm:space-y-3">
                     {questions.map((q, index) => (
                       <div
                         key={q.id || index}
-                        className="flex items-start gap-3 p-3 rounded-lg border bg-muted/30"
+                        className="flex items-start gap-2 sm:gap-3 p-3 rounded-lg border bg-muted/30"
                       >
-                        <Badge variant="outline" className="shrink-0 mt-0.5">
+                        <Badge variant="outline" className="shrink-0 mt-0.5 text-xs">
                           Q{index + 1}
                         </Badge>
                         <div className="flex-1 min-w-0">
-                          <p className="font-medium line-clamp-2">
+                          <p className="font-medium text-sm line-clamp-2">
                             {q.question_text}
                           </p>
                           <div className="flex gap-2 mt-1">
@@ -211,17 +214,18 @@ export default function QuizCreate() {
 
             {/* Action Buttons */}
             <Card>
-              <CardContent className="pt-6">
-                <div className="flex flex-col sm:flex-row gap-3 justify-between">
-                  <Button variant="outline" onClick={handleSaveDraft}>
+              <CardContent className="p-4 sm:pt-6 sm:p-6">
+                <div className="flex flex-col gap-3">
+                  <Button variant="outline" onClick={handleSaveDraft} className="w-full sm:w-auto min-h-[44px] touch-manipulation">
                     <Save className="h-4 w-4 mr-2" />
                     Save as Draft
                   </Button>
-                  <div className="flex gap-2">
+                  <div className="flex flex-col sm:flex-row gap-2">
                     <Button
                       variant="outline"
                       onClick={() => navigate(`/quizzes/${quizId}`)}
                       disabled={questions.length === 0}
+                      className="w-full sm:w-auto min-h-[44px] touch-manipulation"
                     >
                       <Eye className="h-4 w-4 mr-2" />
                       Preview
@@ -229,6 +233,7 @@ export default function QuizCreate() {
                     <Button
                       onClick={() => setShowPublishDialog(true)}
                       disabled={questions.length === 0}
+                      className="w-full sm:w-auto min-h-[44px] touch-manipulation"
                     >
                       <Send className="h-4 w-4 mr-2" />
                       Publish Quiz
