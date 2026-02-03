@@ -1,21 +1,31 @@
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useCallback } from "react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Send } from "lucide-react";
 
 interface MessageInputProps {
   onSend: (content: string) => void;
+  onTyping?: () => void;
+  onStoppedTyping?: () => void;
   disabled?: boolean;
   placeholder?: string;
 }
 
-export function MessageInput({ onSend, disabled, placeholder = "Type a message..." }: MessageInputProps) {
+export function MessageInput({ 
+  onSend, 
+  onTyping, 
+  onStoppedTyping, 
+  disabled, 
+  placeholder = "Type a message..." 
+}: MessageInputProps) {
   const [message, setMessage] = useState("");
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const typingTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
   const handleSend = () => {
     const trimmed = message.trim();
     if (trimmed && !disabled) {
+      onStoppedTyping?.();
       onSend(trimmed);
       setMessage("");
       // Reset textarea height
@@ -32,6 +42,44 @@ export function MessageInput({ onSend, disabled, placeholder = "Type a message..
     }
   };
 
+  const handleChange = useCallback((e: React.ChangeEvent<HTMLTextAreaElement>) => {
+    const value = e.target.value;
+    setMessage(value);
+
+    // Notify typing
+    if (value.length > 0) {
+      onTyping?.();
+      
+      // Clear existing timeout
+      if (typingTimeoutRef.current) {
+        clearTimeout(typingTimeoutRef.current);
+      }
+      
+      // Set timeout to notify stopped typing after 2 seconds of inactivity
+      typingTimeoutRef.current = setTimeout(() => {
+        onStoppedTyping?.();
+      }, 2000);
+    } else {
+      onStoppedTyping?.();
+    }
+  }, [onTyping, onStoppedTyping]);
+
+  // Cleanup timeout on unmount
+  useEffect(() => {
+    return () => {
+      if (typingTimeoutRef.current) {
+        clearTimeout(typingTimeoutRef.current);
+      }
+    };
+  }, []);
+
+  // Notify stopped typing when component unmounts or user leaves
+  useEffect(() => {
+    return () => {
+      onStoppedTyping?.();
+    };
+  }, [onStoppedTyping]);
+
   // Auto-resize textarea
   useEffect(() => {
     if (textareaRef.current) {
@@ -45,7 +93,7 @@ export function MessageInput({ onSend, disabled, placeholder = "Type a message..
       <Textarea
         ref={textareaRef}
         value={message}
-        onChange={(e) => setMessage(e.target.value)}
+        onChange={handleChange}
         onKeyDown={handleKeyDown}
         placeholder={placeholder}
         disabled={disabled}

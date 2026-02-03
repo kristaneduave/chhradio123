@@ -7,7 +7,9 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { MessageBubble } from "@/components/messages/MessageBubble";
 import { MessageInput } from "@/components/messages/MessageInput";
+import { TypingIndicator } from "@/components/messages/TypingIndicator";
 import { useMessages, useSendMessage, useMarkAsRead, useUserProfile } from "@/hooks/useMessages";
+import { useTypingIndicator } from "@/hooks/useTypingIndicator";
 import { useAuth } from "@/hooks/useAuth";
 import { ArrowLeft, MessageSquare } from "lucide-react";
 import { format, isSameDay } from "date-fns";
@@ -56,6 +58,7 @@ export default function Conversation() {
   const { data: partnerProfile, isLoading: profileLoading } = useUserProfile(userId);
   const sendMessage = useSendMessage();
   const markAsRead = useMarkAsRead(userId);
+  const { isPartnerTyping, notifyTyping, notifyStoppedTyping } = useTypingIndicator(userId);
 
   // Mark messages as read when viewing
   useEffect(() => {
@@ -64,10 +67,10 @@ export default function Conversation() {
     }
   }, [userId, messages]);
 
-  // Auto-scroll to bottom on new messages
+  // Auto-scroll to bottom on new messages or when partner starts typing
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [messages]);
+  }, [messages, isPartnerTyping]);
 
   const handleSend = (content: string) => {
     if (userId) {
@@ -114,6 +117,11 @@ export default function Conversation() {
             <p className="font-medium">
               {partnerProfile?.display_name || "Unknown User"}
             </p>
+            {isPartnerTyping && (
+              <p className="text-xs text-muted-foreground animate-pulse">
+                typing...
+              </p>
+            )}
           </div>
         </Link>
       )}
@@ -180,6 +188,13 @@ export default function Conversation() {
                 </div>
               ))
             )}
+            {/* Typing Indicator */}
+            {isPartnerTyping && (
+              <TypingIndicator 
+                name={partnerProfile?.display_name || undefined} 
+                className="self-start"
+              />
+            )}
             <div ref={messagesEndRef} />
           </div>
         </ScrollArea>
@@ -188,6 +203,8 @@ export default function Conversation() {
         <div className="shrink-0 border-t pb-safe sm:pb-0">
           <MessageInput
             onSend={handleSend}
+            onTyping={notifyTyping}
+            onStoppedTyping={notifyStoppedTyping}
             disabled={sendMessage.isPending}
             placeholder={`Message ${partnerProfile?.display_name || "..."}`}
           />
