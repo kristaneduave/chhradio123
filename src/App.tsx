@@ -20,6 +20,7 @@ import CaseDetail from "./pages/CaseDetail";
 import CaseCreate from "./pages/CaseCreate";
 import Notifications from "./pages/Notifications";
 import Library from "./pages/Library";
+import Profile from "./pages/Profile";
 import AdminUsers from "./pages/AdminUsers";
 import AdminBackup from "./pages/AdminBackup";
 import AdminSettings from "./pages/AdminSettings";
@@ -52,6 +53,7 @@ const App = () => (
             <Route path="/cases/:id" element={<CaseDetail />} />
             <Route path="/notifications" element={<Notifications />} />
             <Route path="/library" element={<Library />} />
+            <Route path="/profile" element={<Profile />} />
             <Route path="/admin/users" element={<AdminUsers />} />
             <Route path="/admin/backup" element={<AdminBackup />} />
             <Route path="/admin/settings" element={<AdminSettings />} />
