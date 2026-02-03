@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Search, Plus, MessageSquare } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -8,11 +8,14 @@ import { ThreadCard } from "@/components/forums/ThreadCard";
 import { CreateThreadDialog } from "@/components/forums/CreateThreadDialog";
 import { useThreads } from "@/hooks/useForums";
 import { useAuth } from "@/hooks/useAuth";
+import { useLocation, useNavigate } from "react-router-dom";
 
 export default function Forums() {
   const { user } = useAuth();
+  const location = useLocation();
+  const navigate = useNavigate();
   const [searchQuery, setSearchQuery] = useState("");
-  const [dialogOpen, setDialogOpen] = useState(false);
+  const [dialogOpen, setDialogOpen] = useState(location.pathname === "/forums/new");
   
   const {
     data: threads,
@@ -25,13 +28,26 @@ export default function Forums() {
   const pinnedThreads = threads?.filter((t) => t.is_pinned) || [];
   const regularThreads = threads?.filter((t) => !t.is_pinned) || [];
 
+  useEffect(() => {
+    if (location.pathname === "/forums/new") {
+      setDialogOpen(true);
+    }
+  }, [location.pathname]);
+
+  const handleDialogChange = (open: boolean) => {
+    setDialogOpen(open);
+    if (!open && location.pathname === "/forums/new") {
+      navigate("/forums", { replace: true });
+    }
+  };
+
   return (
     <AppLayout>
       <div className="container max-w-3xl mx-auto py-6 px-4 pb-24 sm:pb-6">
         <div className="flex items-center justify-between gap-4 mb-6">
           <h1 className="text-2xl font-bold text-foreground">Forums</h1>
           {user && (
-            <Button onClick={() => setDialogOpen(true)}>
+            <Button onClick={() => navigate("/forums/new")}>
               <Plus className="h-4 w-4 mr-2" />
               New Thread
             </Button>
@@ -80,7 +96,7 @@ export default function Forums() {
                 : "Start the conversation by creating the first thread."}
             </p>
             {user && !searchQuery && (
-              <Button onClick={() => setDialogOpen(true)}>
+              <Button onClick={() => navigate("/forums/new")}>
                 <Plus className="h-4 w-4 mr-2" />
                 Create First Thread
               </Button>
@@ -119,7 +135,7 @@ export default function Forums() {
         )}
       </div>
 
-      <CreateThreadDialog open={dialogOpen} onOpenChange={setDialogOpen} />
+      <CreateThreadDialog open={dialogOpen} onOpenChange={handleDialogChange} />
     </AppLayout>
   );
 }

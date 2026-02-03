@@ -48,6 +48,7 @@ const App = () => (
             <Route path="/messages" element={<Messages />} />
             <Route path="/messages/:userId" element={<Conversation />} />
             <Route path="/forums" element={<Forums />} />
+            <Route path="/forums/new" element={<Forums />} />
             <Route path="/forums/:threadId" element={<ForumThread />} />
             <Route path="/progress" element={<ProgressDashboard />} />
             <Route path="/cases" element={<Cases />} />
