@@ -12,6 +12,7 @@ import QuizCreate from "./pages/QuizCreate";
 import QuizEdit from "./pages/QuizEdit";
 import Messages from "./pages/Messages";
 import Conversation from "./pages/Conversation";
+import Activity from "./pages/Activity";
 import Forums from "./pages/Forums";
 import ForumThread from "./pages/ForumThread";
 import ProgressDashboard from "./pages/ProgressDashboard";
@@ -42,6 +43,7 @@ const App = () => (
             <Route path="/quizzes/new" element={<Navigate to="/quizzes/create" replace />} />
             <Route path="/quizzes/:id" element={<QuizTake />} />
             <Route path="/quizzes/:id/edit" element={<QuizEdit />} />
+            <Route path="/activity" element={<Activity />} />
             <Route path="/messages" element={<Messages />} />
             <Route path="/messages/:userId" element={<Conversation />} />
             <Route path="/forums" element={<Forums />} />
