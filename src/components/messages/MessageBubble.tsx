@@ -1,6 +1,7 @@
 import { format, isToday, isYesterday } from "date-fns";
 import { cn } from "@/lib/utils";
 import { ReactionPicker, ReactionDisplay } from "./ReactionPicker";
+import { Check, CheckCheck } from "lucide-react";
 import type { ReactionCount } from "@/hooks/useMessageReactions";
 
 interface MessageBubbleProps {
@@ -11,6 +12,7 @@ interface MessageBubbleProps {
   reactions?: ReactionCount[];
   onReact?: (emoji: string) => void;
   messageId?: string;
+  isRead?: boolean;
 }
 
 export function MessageBubble({ 
@@ -20,6 +22,7 @@ export function MessageBubble({
   showTimestamp = true,
   reactions = [],
   onReact,
+  isRead = false,
 }: MessageBubbleProps) {
   const formatTime = (dateString: string) => {
     const date = new Date(dateString);
@@ -63,10 +66,21 @@ export function MessageBubble({
         />
       )}
       
+      {/* Timestamp and Read Receipt */}
       {showTimestamp && (
-        <span className="text-xs text-muted-foreground mt-1 px-1">
-          {formatTime(timestamp)}
-        </span>
+        <div className="flex items-center gap-1 mt-1 px-1">
+          <span className="text-xs text-muted-foreground">
+            {formatTime(timestamp)}
+          </span>
+          {/* Read receipt - only show for sent messages */}
+          {isSent && (
+            isRead ? (
+              <CheckCheck className="h-3.5 w-3.5 text-primary" />
+            ) : (
+              <Check className="h-3.5 w-3.5 text-muted-foreground" />
+            )
+          )}
+        </div>
       )}
     </div>
   );
