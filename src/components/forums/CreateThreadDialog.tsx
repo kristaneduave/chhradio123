@@ -60,7 +60,7 @@ export function CreateThreadDialog({ open, onOpenChange }: CreateThreadDialogPro
       await createThread.mutateAsync({
         title: values.title,
         description: values.description || undefined,
-        case_id: values.case_id || undefined,
+        case_id: values.case_id && values.case_id !== "_none" ? values.case_id : undefined,
       });
       form.reset();
       onOpenChange(false);
@@ -126,7 +126,7 @@ export function CreateThreadDialog({ open, onOpenChange }: CreateThreadDialogPro
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
-                      <SelectItem value="">No case linked</SelectItem>
+                      <SelectItem value="_none">No case linked</SelectItem>
                       {cases?.map((c) => (
                         <SelectItem key={c.id} value={c.id}>
                           {c.title}
